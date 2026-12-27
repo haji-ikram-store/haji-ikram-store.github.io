@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f3d2e">
+  <title>Haji Ikram Grocery Store</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Haji Ikram">
+  <link rel="stylesheet" href="app.css">
+  <script defer src="alpine.js"></script>
+</head>
+
+<body class="bg-page text-ink min-h-screen" x-data="storeApp()" x-cloak @keydown.escape.window="sheet = null; ask = null">
+
+  <!-- Icons -->
+  <svg width="0" height="0" class="absolute" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
+    <symbol id="i-items" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" /></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18" /> <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25" /> <circle cx="18" cy="20" r="2" /> <circle cx="8" cy="20" r="2" /></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" /> <path d="M20.7 3.3 9.34 14.66" /></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M2 21a8 8 0 0 1 10.821-7.487" /> <path d="M21.378 16.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /> <circle cx="10" cy="8" r="5" /></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /> <path d="m15 5 4 4" /></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol>
+    <symbol id="i-c0" viewBox="0 0 24 24"><path d="M2 22 16 8" /> <path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94" /> <path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94" /> <path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94" /> <path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4" /> <path d="M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0" /> <path d="M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0" /> <path d="M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0" /></symbol>
+    <symbol id="i-c1" viewBox="0 0 24 24"><path d="M10.165 6.598C9.954 7.478 9.64 8.36 9 9s-1.521.954-2.402 1.165A6 6 0 0 0 8 22c7.732 0 14-6.268 14-14a6 6 0 0 0-11.835-1.402" /> <path d="M5.341 10.62a4 4 0 1 0 5.279-5.28" /></symbol>
+    <symbol id="i-c2" viewBox="0 0 24 24"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" /></symbol>
+    <symbol id="i-c3" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7" /></symbol>
+    <symbol id="i-c4" viewBox="0 0 24 24"><path d="M10 2v2" /> <path d="M14 2v2" /> <path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1" /> <path d="M6 2v2" /></symbol>
+    <symbol id="i-c5" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /> <path d="M20 2v4" /> <path d="M22 4h-4" /> <circle cx="4" cy="20" r="2" /></symbol>
+    <symbol id="i-c6" viewBox="0 0 24 24"><path d="m15 11-1 9" /> <path d="m19 11-4-7" /> <path d="M2 11h20" /> <path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4" /> <path d="M4.5 15.5h15" /> <path d="m5 11 4-7" /> <path d="m9 11 1 9" /></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5" /> <path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244" /> <path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05" /></symbol>
+  </svg>
+
+  <!-- ============ HEADER ============ -->
+  <header class="bg-brand text-white">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3">
+      <span class="w-11 h-11 shrink-0 rounded-xl bg-haldi text-brand text-2xl flex items-center justify-center"><svg class="ico"><use href="#i-store"/></svg></span>
+      <div class="flex-1 min-w-0">
+        <h1 class="font-bold leading-snug" :class="lang === 'ur' && '!leading-loose'" x-text="STORE.name[lang]"></h1>
+        <p class="text-sm text-white/80" x-text="t('owner') + ': ' + STORE.owner[lang]"></p>
+      </div>
+      <!-- Bari screen ka menu -->
+      <nav x-show="profile" class="hidden md:flex gap-1 me-2">
+        <template x-for="n in NAV" :key="n">
+          <button @click="go(n)" class="px-4 py-2 rounded-lg font-semibold flex items-center gap-2 transition active:scale-95"
+                  :class="screen === n ? 'bg-white text-brand' : 'hover:bg-white/15'" :aria-current="screen === n ? 'page' : false">
+            <svg class="ico"><use :href="'#i-' + n"/></svg><span x-text="t('nav_' + n)"></span>
+            <span x-show="n === 'cart' && draft.lines.length" class="en bg-haldi text-brand text-xs font-bold rounded-full min-w-5 h-5 px-1 flex items-center justify-center" x-text="draft.lines.length"></span>
+          </button>
+        </template>
+      </nav>
+      <!-- Zaban -->
+      <div class="shrink-0 flex bg-white/15 rounded-full p-1" dir="ltr" role="group" aria-label="Language">
+        <button @click="setLang('en')" class="en h-9 px-3 rounded-full text-sm font-bold transition active:scale-90" :class="lang === 'en' ? 'bg-white text-brand' : 'text-white'" :aria-pressed="lang === 'en'">EN</button>
+        <button @click="setLang('ur')" lang="ur" class="h-9 px-3 rounded-full text-sm font-bold transition active:scale-90 flex items-center" style="font-family:'Noto Nastaliq Urdu',Tahoma;line-height:1" :class="lang === 'ur' ? 'bg-white text-brand' : 'text-white'" :aria-pressed="lang === 'ur'"><span>اردو</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-5 pb-48 md:pb-32">
+
+    <!-- ============ INTERNET BAND + INSTALL ============ -->
+    <p x-show="!online" role="status" class="mb-4 bg-haldi/25 border border-haldi rounded-xl px-4 py-2.5 font-semibold" x-text="t('offline')"></p>
+    <div x-show="(installer || iosHint) && (screen === 'home' || screen === 'profile')" class="mb-5 max-w-5xl bg-white border border-line rounded-2xl p-4 flex items-center gap-4">
+      <img src="icons/icon-192.png" alt="" class="w-12 h-12 rounded-xl">
+      <div class="flex-1 min-w-0"><p class="font-bold" x-text="t('install_title')"></p><p class="text-sm text-soft" x-text="t(installer ? 'install_sub' : 'install_ios')"></p></div>
+      <button x-show="!!installer" @click="install()" class="btn btn-main btn-sm shrink-0" x-text="t('install')"></button>
+    </div>
+
+    <!-- ============ PROFILE ============ -->
+    <template x-if="screen === 'profile'">
+      <form @submit.prevent="saveProfile()" class="screen max-w-lg mx-auto space-y-4">
+        <div>
+          <h2 class="text-2xl font-bold" x-text="t('profile_title')"></h2>
+          <p class="text-soft" x-text="t('profile_sub')"></p>
+        </div>
+        <label class="block font-semibold"><span x-text="t('name')"></span>
+          <input x-model="form.name" required autocomplete="name" class="field"></label>
+        <label class="block font-semibold"><span x-text="t('nickname')"></span> <span class="font-normal text-soft" x-text="t('optional')"></span>
+          <input x-model="form.nickname" class="field"></label>
+        <label class="block font-semibold"><span x-text="t('address')"></span>
+          <textarea x-model="form.address" required rows="2" class="field"></textarea></label>
+        <div>
+          <p class="font-semibold mb-2" x-text="t('order_for')"></p>
+          <div class="flex gap-2">
+            <template x-for="v in ['Home', 'Shop', 'Hotel']" :key="v">
+              <button type="button" @click="form.type = v" class="chip flex-1" :class="form.type === v && 'on'" :aria-pressed="form.type === v"><svg class="ico"><use href="#i-check"/></svg><span x-text="t(v)"></span></button>
+            </template>
+          </div>
+        </div>
+        <button class="btn btn-main w-full text-lg" x-text="t('save')"></button>
+        <button type="button" x-show="profile" @click="go('home')" class="btn btn-line w-full" x-text="t('back')"></button>
+      </form>
+    </template>
+
+    <!-- ============ HOME ============ -->
+    <template x-if="screen === 'home'">
+      <section class="screen space-y-7">
+        <div class="bg-brand text-white rounded-3xl p-5 md:p-8 md:flex md:items-end md:justify-between md:gap-8">
+          <div class="min-w-0">
+            <p class="text-white/80" x-text="t('hello')"></p>
+            <h2 class="text-3xl font-bold break-words" :class="lang === 'ur' && '!leading-loose'" x-text="profile.nickname || profile.name"></h2>
+            <p class="text-white/80 break-words" x-text="profile.address"></p>
+            <button @click="editProfile()" class="mt-1 py-2 inline-flex items-center gap-2 font-semibold underline underline-offset-4 decoration-white/40 hover:decoration-white active:opacity-60 transition"><svg class="ico"><use href="#i-user"/></svg><span x-text="t('edit_profile')"></span></button>
+          </div>
+          <div class="mt-4 md:mt-0 md:w-80 shrink-0 space-y-3">
+            <p x-show="draft.lines.length" class="font-semibold" x-text="t('unfinished', draft.lines.length)"></p>
+            <button @click="go(draft.lines.length ? 'cart' : 'items')" class="btn btn-haldi w-full text-lg">
+              <span x-text="t(draft.lines.length ? 'finish_order' : 'new_order')"></span><svg class="ico flip"><use href="#i-arrow"/></svg></button>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xl font-bold mb-3" x-text="t('shop_by')"></h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <template x-for="(c, i) in CATS" :key="i">
+              <button @click="openCat(i)" class="tile bg-white border border-line rounded-2xl p-4 text-start flex flex-col gap-2">
+                <span class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl" :style="tint(i)"><svg class="ico"><use :href="'#i-c' + i"/></svg></span>
+                <span class="font-semibold" x-text="c[lang]"></span>
+              </button>
+            </template>
+            <button @click="openCat('fav')" class="tile bg-white border border-line rounded-2xl p-4 text-start flex flex-col gap-2">
+              <span class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl bg-haldi/25 text-[#8a5f00]"><svg class="ico"><use href="#i-star"/></svg></span>
+              <span class="font-semibold" x-text="t('favourites')"></span>
+            </button>
+          </div>
+        </div>
+
+        <div x-show="history.length">
+          <h3 class="text-xl font-bold mb-3" x-text="t('recent')"></h3>
+          <div class="grid md:grid-cols-2 gap-3">
+            <template x-for="o in history" :key="o.ref">
+              <div class="bg-white border border-line rounded-2xl p-4 flex items-center gap-3">
+                <div class="flex-1 min-w-0">
+                  <p class="en font-semibold" dir="ltr" :class="lang === 'ur' && 'text-right'" x-text="o.date || o.waqt"></p>
+                  <p class="text-sm text-soft truncate" x-text="o.lines.map(l => lineName(l)).join(lang === 'ur' ? '، ' : ', ')"></p>
+                </div>
+                <button @click="repeat(o)" class="btn btn-line btn-sm shrink-0"><svg class="ico"><use href="#i-repeat"/></svg><span x-text="t('repeat')"></span></button>
+              </div>
+            </template>
+          </div>
+        </div>
+      </section>
+    </template>
+
+    <!-- ============ ITEMS ============ -->
+    <template x-if="screen === 'items'">
+      <section class="screen">
+        <div class="relative">
+          <svg class="ico absolute start-4 top-1/2 -translate-y-1/2 text-soft pointer-events-none"><use href="#i-search"/></svg>
+          <input type="search" x-model="search" :placeholder="t('search')" :aria-label="t('search')" class="field !mt-0 !ps-12">
+        </div>
+        <div class="sticky top-0 z-10 bg-page -mx-4 px-4 py-3">
+          <div class="patti flex gap-2 overflow-x-auto -mx-4 px-4 py-0.5" x-show="!search.trim()">
+            <template x-for="c in ['all', 'fav', ...CATS.keys()]" :key="c">
+              <button @click="cat = c" x-effect="if (cat === c) $nextTick(() => $el.scrollIntoView({ block: 'nearest', inline: 'center' }))" class="chip" :class="cat === c && 'on'" :aria-pressed="cat === c"><svg class="ico"><use href="#i-check"/></svg><span x-text="c === 'all' ? t('all') : c === 'fav' ? t('favourites') : CATS[c][lang]"></span></button>
+            </template>
+          </div>
+        </div>
+
+        <ul class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <template x-for="it in shown" :key="it.code">
+            <li class="bg-white border rounded-2xl p-2.5 flex items-center gap-3 transition-colors" :class="lineOf(it.code) ? 'border-leaf' : 'border-line'">
+              <span class="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-xl" :style="tint(it.cat)"><svg class="ico"><use :href="'#i-c' + it.cat"/></svg></span>
+              <span class="flex-1 min-w-0">
+                <span class="block font-semibold leading-snug" :class="lang === 'ur' && '!leading-loose'" x-text="it[lang]"></span>
+                <span x-show="lang === 'en' && it.roman !== it.en" class="block text-sm text-soft" x-text="it.roman"></span>
+              </span>
+              <button @click="toggleFav(it.code)" class="icon-btn -mx-1.5 shrink-0" :class="favs.includes(it.code) ? 'text-[#d99a10]' : 'text-[#9aa89f]'" :aria-label="t('favourites') + ': ' + it[lang]" :aria-pressed="favs.includes(it.code)">
+                <svg class="ico" :class="favs.includes(it.code) && 'pop'" :style="favs.includes(it.code) && 'fill:currentColor'"><use href="#i-star"/></svg></button>
+              <button @click="openItem(it)" class="btn btn-sm shrink-0" :class="lineOf(it.code) ? 'btn-main pop' : 'btn-line'" :aria-label="(lineOf(it.code) ? amount(lineOf(it.code)) : t('add')) + ' ' + it[lang]">
+                <svg class="ico"><use :href="lineOf(it.code) ? '#i-check' : '#i-plus'"/></svg><span x-text="lineOf(it.code) ? amount(lineOf(it.code)) : t('add')"></span></button>
+            </li>
+          </template>
+        </ul>
+        <p x-show="!shown.length" class="text-center text-soft py-8" x-text="search.trim() ? t('not_found') : t('no_favs')"></p>
+        <button @click="customItem()" class="btn btn-line w-full mt-4"><svg class="ico"><use href="#i-pencil"/></svg><span x-text="t('write_own')"></span></button>
+      </section>
+    </template>
+
+    <!-- ============ ORDER ============ -->
+    <template x-if="screen === 'cart'">
+      <section class="screen">
+        <h2 class="text-2xl font-bold mb-4" x-text="t('your_order')"></h2>
+        <div x-show="!draft.lines.length" class="bg-white border border-line rounded-2xl p-8 text-center space-y-4">
+          <p class="text-soft" x-text="t('empty')"></p>
+          <button @click="go('items')" class="btn btn-main"><svg class="ico"><use href="#i-plus"/></svg><span x-text="t('add_items')"></span></button>
+        </div>
+
+        <div x-show="draft.lines.length" class="grid lg:grid-cols-2 gap-6 items-start">
+          <div>
+            <ul class="bg-white border border-line rounded-2xl divide-y divide-line overflow-hidden">
+              <template x-for="l in draft.lines" :key="l.key">
+                <li class="flex items-center gap-2 ps-4 pe-2 py-2">
+                  <span class="flex-1 min-w-0 font-semibold break-words" x-text="lineName(l)"></span>
+                  <button @click="editLine(l)" class="btn btn-line btn-sm shrink-0" :aria-label="t('edit') + ' ' + lineName(l)"><span x-text="amount(l)"></span><svg class="ico"><use href="#i-pencil"/></svg></button>
+                  <button @click="removeLine(l)" class="icon-btn shrink-0 text-[#b3261e]" :aria-label="t('remove') + ' ' + lineName(l)"><svg class="ico"><use href="#i-trash"/></svg></button>
+                </li>
+              </template>
+            </ul>
+            <div class="flex justify-between gap-3 mt-3">
+              <button @click="go('items')" class="btn btn-line btn-sm"><svg class="ico"><use href="#i-plus"/></svg><span x-text="t('add_items')"></span></button>
+              <button @click="clearOrder()" class="btn btn-red btn-sm"><svg class="ico"><use href="#i-trash"/></svg><span x-text="t('clear')"></span></button>
+            </div>
+          </div>
+
+          <div class="space-y-5">
+            <div>
+              <p class="font-semibold mb-2" x-text="t('order_type')"></p>
+              <div class="flex gap-2">
+                <template x-for="v in ['Normal', 'Bulk', 'Urgent']" :key="v">
+                  <button @click="draft.type = v" class="chip flex-1" :class="draft.type === v && 'on'" :aria-pressed="draft.type === v"><svg class="ico"><use href="#i-check"/></svg><span x-text="t(v)"></span></button>
+                </template>
+              </div>
+            </div>
+            <div x-show="STORE.delivery">
+              <p class="font-semibold mb-2" x-text="t('how_get')"></p>
+              <div class="flex gap-2">
+                <template x-for="v in ['Pickup', 'Delivery']" :key="v">
+                  <button @click="draft.method = v" class="chip flex-1" :class="draft.method === v && 'on'" :aria-pressed="draft.method === v"><svg class="ico"><use href="#i-check"/></svg><span x-text="t(v)"></span></button>
+                </template>
+              </div>
+            </div>
+            <div>
+              <p class="font-semibold mb-2" x-text="t('when')"></p>
+              <div class="grid grid-cols-2 gap-2">
+                <template x-for="v in WHEN" :key="v">
+                  <button @click="draft.when = v" class="chip" :class="draft.when === v && 'on'" :aria-pressed="draft.when === v"><svg class="ico"><use href="#i-check"/></svg><span x-text="t(v)"></span></button>
+                </template>
+              </div>
+            </div>
+            <p x-show="!STORE.delivery" class="flex items-center gap-3 text-soft"><svg class="ico text-leaf"><use href="#i-store"/></svg><span x-text="t('pickup_only')"></span></p>
+            <label class="block font-semibold"><span x-text="t('note')"></span> <span class="font-normal text-soft" x-text="t('optional')"></span>
+              <textarea x-model="draft.note" rows="2" class="field"></textarea></label>
+            <div class="space-y-3">
+              <button @click="sendWhatsApp()" class="btn btn-main w-full text-lg"><svg class="ico flip"><use href="#i-send"/></svg><span x-text="t('send')"></span></button>
+              <button @click="copyOrder()" class="btn btn-line w-full"><svg class="ico"><use href="#i-copy"/></svg><span x-text="t('copy')"></span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </template>
+  </main>
+
+  <!-- ============ NEECHE: ORDER BAR + MENU ============ -->
+  <div x-show="profile" class="fixed bottom-0 inset-x-0 z-20">
+    <div x-show="screen === 'items' && draft.lines.length" class="max-w-5xl mx-auto px-4 pb-4">
+      <button @click="go('cart')" class="btn btn-main w-full !justify-between shadow-lg" :class="bump && 'pop'">
+        <span x-text="t('n_items', draft.lines.length)"></span>
+        <span class="flex items-center gap-2"><span x-text="t('view_order')"></span><svg class="ico flip"><use href="#i-arrow"/></svg></span></button>
+    </div>
+    <nav class="md:hidden bg-white border-t border-line grid grid-cols-3" style="padding-bottom: env(safe-area-inset-bottom)">
+      <template x-for="n in NAV" :key="n">
+        <button @click="go(n)" class="py-2 flex flex-col items-center transition active:scale-90" :class="screen === n ? 'text-brand' : 'text-soft'" :aria-current="screen === n ? 'page' : false">
+          <span class="relative px-5 py-1 rounded-full text-xl transition-colors" :class="screen === n && 'bg-mint'"><svg class="ico"><use :href="'#i-' + n"/></svg>
+            <span x-show="n === 'cart' && draft.lines.length" :class="bump && 'pop'" class="en absolute -top-1 end-1 bg-haldi text-brand text-xs font-bold rounded-full min-w-5 h-5 px-1 flex items-center justify-center" x-text="draft.lines.length"></span></span>
+          <span class="text-xs font-semibold" :class="lang === 'ur' && '!leading-loose'" x-text="t('nav_' + n)"></span>
+        </button>
+      </template>
+    </nav>
+  </div>
+
+  <!-- ============ MIQDAR SHEET ============ -->
+  <template x-if="sheet">
+    <div class="parda fixed inset-0 z-30 bg-black/50 flex items-end sm:items-center justify-center" @click.self="sheet = null">
+      <form @submit.prevent="saveSheet()" role="dialog" aria-modal="true" class="sheet w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[92vh] overflow-y-auto">
+        <div class="flex items-center justify-between gap-3">
+          <h2 class="text-xl font-bold" x-text="sheet.code === 'X' ? t('write_title') : lineName(sheet)"></h2>
+          <button type="button" @click="sheet = null" :aria-label="t('close')" class="icon-btn text-soft shrink-0"><svg class="ico"><use href="#i-x"/></svg></button>
+        </div>
+        <label x-show="sheet.code === 'X'" class="block font-semibold"><span x-text="t('item_name')"></span>
+          <input x-model="sheet.name" class="field"></label>
+        <div class="grid grid-cols-2 gap-1 bg-page border border-line rounded-xl p-1">
+          <template x-for="m in ['qty', 'rs']" :key="m">
+            <button type="button" @click="setMode(m)" class="min-h-11 rounded-lg font-semibold transition active:scale-95" :class="sheet.mode === m ? 'bg-brand text-white' : 'text-soft hover:text-ink'" :aria-pressed="sheet.mode === m" x-text="t('by_' + m)"></button>
+          </template>
+        </div>
+        <div x-show="sheet.mode === 'qty' && sheet.units.length > 1" class="flex flex-wrap gap-2">
+          <template x-for="u in sheet.units" :key="u">
+            <button type="button" @click="sheet.unit = u; sheet.qty = QUICK[u][0]" class="chip" :class="sheet.unit === u && 'on'" :aria-pressed="sheet.unit === u"><svg class="ico"><use href="#i-check"/></svg><span x-text="t(u)"></span></button>
+          </template>
+        </div>
+        <div class="flex items-center gap-3" dir="ltr">
+          <button type="button" @click="step(-1)" :aria-label="t('less')" class="btn btn-line !w-14 !h-14 !p-0 text-xl"><svg class="ico"><use href="#i-minus"/></svg></button>
+          <input type="number" inputmode="decimal" step="any" min="0" x-model="sheet.qty" :aria-label="t('by_' + sheet.mode)" class="en field !mt-0 !h-14 flex-1 min-w-0 text-center !text-2xl !font-bold">
+          <button type="button" @click="step(1)" :aria-label="t('more')" class="btn btn-line !w-14 !h-14 !p-0 text-xl"><svg class="ico"><use href="#i-plus"/></svg></button>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <template x-for="q in QUICK[sheet.mode === 'rs' ? 'rs' : sheet.unit]" :key="q">
+            <button type="button" @click="sheet.qty = q" class="chip" :class="+sheet.qty === q && 'on'" :aria-pressed="+sheet.qty === q" x-text="amount({ mode: sheet.mode, unit: sheet.unit, qty: q })"></button>
+          </template>
+        </div>
+        <p x-show="sheet.error" x-text="sheet.error" role="alert" class="text-[#b3261e] font-semibold"></p>
+        <button class="btn btn-main w-full text-lg" x-text="t(sheet.key ? 'save_change' : 'add_to_order')"></button>
+      </form>
+    </div>
+  </template>
+
+  <!-- ============ CONFIRM ============ -->
+  <template x-if="ask">
+    <div class="parda fixed inset-0 z-40 bg-black/50 flex items-center justify-center p-5">
+      <div role="alertdialog" aria-modal="true" class="pop w-full max-w-sm bg-white rounded-2xl p-5 space-y-4">
+        <div><p class="text-lg font-bold" x-text="t(ask.id)"></p><p class="text-soft" x-text="t(ask.id + '_sub')"></p></div>
+        <button @click="const f = ask.run; ask = null; f()" class="btn btn-main w-full" x-text="t(ask.id + '_yes')"></button>
+        <button @click="ask = null" class="btn btn-line w-full" x-text="t(ask.id + '_no')"></button>
+      </div>
+    </div>
+  </template>
+
+  <!-- ============ TOAST + UNDO ============ -->
+  <div x-show="toast && !sheet" x-transition role="status" class="fixed top-20 inset-x-0 z-50 flex justify-center px-4 pointer-events-none">
+    <div class="bg-ink text-white rounded-xl px-4 py-2.5 flex items-center gap-4 pointer-events-auto shadow-lg">
+      <span x-text="toast?.text"></span>
+      <button x-show="!!toast?.undo" @click="toast.undo(); toast = null" class="text-haldi font-bold py-1 active:scale-90 transition" x-text="t('undo')"></button>
+    </div>
+  </div>
+
+<script>
+/* =====================================================
+   1) STORE SETTINGS: sirf yahan se badlein
+   ===================================================== */
+const STORE = {
+  name:  { en: 'Haji Ikram Grocery Store', ur: 'حاجی اکرام گروسری اسٹور' },
+  owner: { en: 'Khalil Ikram', ur: 'خلیل اکرام' },
+  whatsapp: '923295315798',        // example: '923001234567' (92 se shuru, + aur 0 ke baghair)
+  delivery: false      // true karein to customer ko Delivery ka option dikhega
+};
+
+/* =====================================================
+   2) ITEMS: [code, English, Roman, Urdu, aur spellings, category, units]
+   ===================================================== */
+const CATS = [
+  { en: 'Flour & Rice', ur: 'آٹا اور چاول', c: '#8a5f00', bg: '#fbf0d3' },
+  { en: 'Lentils & Beans', ur: 'دالیں', c: '#a3470f', bg: '#fce8da' },
+  { en: 'Spices', ur: 'مصالحے', c: '#b3261e', bg: '#fbe4e2' },
+  { en: 'Ghee & Oil', ur: 'گھی اور تیل', c: '#6d6400', bg: '#f5f2cb' },
+  { en: 'Tea, Sugar & Milk', ur: 'چائے، چینی اور دودھ', c: '#6b4428', bg: '#f0e6dd' },
+  { en: 'Soap & Cleaning', ur: 'صابن اور صفائی', c: '#1a5f9c', bg: '#e0edf8' },
+  { en: 'Other Items', ur: 'دیگر سامان', c: '#6a3fa0', bg: '#eee6f8' }
+];
+const WT = ['kg', 'gm', 'pao'], SP = ['gm', 'pao', 'kg'], OIL = ['ltr', 'kg', 'pack'], PK = ['pack', 'pcs', 'darjan'], PC = ['pcs', 'darjan', 'pack'];
+const ITEMS = [
+  ['A01', 'Wheat Flour', 'Aata', 'آٹا', 'atta', 0, WT],
+  ['A02', 'Fine Flour', 'Maida', 'میدہ', '', 0, WT],
+  ['A03', 'Semolina', 'Sooji', 'سوجی', 'suji', 0, WT],
+  ['A04', 'Gram Flour', 'Besan', 'بیسن', '', 0, WT],
+  ['A05', 'Basmati Rice', 'Basmati Chawal', 'باسمتی چاول', 'chaawal', 0, WT],
+  ['A06', 'Sella Rice', 'Sella Chawal', 'سیلا چاول', 'sela', 0, WT],
+  ['A07', 'Broken Rice', 'Tota Chawal', 'ٹوٹا چاول', '', 0, WT],
+  ['D01', 'Split Chickpeas', 'Daal Chana', 'دال چنا', 'dal lentil', 1, WT],
+  ['D02', 'Red Lentils', 'Daal Masoor', 'دال مسور', 'dal', 1, WT],
+  ['D03', 'Mung Lentils', 'Daal Moong', 'دال مونگ', 'dal', 1, WT],
+  ['D04', 'White Lentils', 'Daal Mash', 'دال ماش', 'dal maash urad', 1, WT],
+  ['D05', 'White Chickpeas', 'Safaid Chanay', 'سفید چنے', 'channay chole', 1, WT],
+  ['D06', 'Black Chickpeas', 'Kalay Chanay', 'کالے چنے', 'channay', 1, WT],
+  ['D07', 'Black-eyed Beans', 'Lobia', 'لوبیا', 'eyed', 1, WT],
+  ['M01', 'Salt', 'Namak', 'نمک', '', 2, ['pack', 'kg']],
+  ['M02', 'Red Chilli Powder', 'Lal Mirch Powder', 'لال مرچ پاؤڈر', 'chili pisi', 2, SP],
+  ['M03', 'Chilli Flakes', 'Kuti Lal Mirch', 'کٹی لال مرچ', 'chili red', 2, SP],
+  ['M04', 'Turmeric', 'Haldi', 'ہلدی', '', 2, SP],
+  ['M05', 'Coriander Powder', 'Dhania Powder', 'دھنیا پاؤڈر', 'dhaniya', 2, SP],
+  ['M06', 'Cumin', 'Zeera', 'زیرہ', 'jeera', 2, SP],
+  ['M07', 'Garam Masala', 'Garam Masala', 'گرم مصالحہ', 'spice', 2, SP],
+  ['M08', 'Black Pepper', 'Kali Mirch', 'کالی مرچ', '', 2, SP],
+  ['M09', 'Cloves', 'Laung', 'لونگ', 'long', 2, SP],
+  ['M10', 'Green Cardamom', 'Choti Elaichi', 'چھوٹی الائچی', 'ilaichi', 2, SP],
+  ['M11', 'Cinnamon', 'Darcheeni', 'دارچینی', 'dalchini', 2, SP],
+  ['M12', 'Carom Seeds', 'Ajwain', 'اجوائن', '', 2, SP],
+  ['M13', 'Biryani Masala', 'Biryani Masala', 'بریانی مصالحہ', 'briyani', 2, PK],
+  ['G01', 'Vegetable Ghee', 'Banaspati Ghee', 'بناسپتی گھی', 'ghi', 3, ['kg', 'pack']],
+  ['G02', 'Pure Ghee', 'Desi Ghee', 'دیسی گھی', 'ghi', 3, WT],
+  ['G03', 'Cooking Oil', 'Cooking Oil', 'کوکنگ آئل', 'tel', 3, OIL],
+  ['G04', 'Mustard Oil', 'Sarson ka Tel', 'سرسوں کا تیل', '', 3, OIL],
+  ['C01', 'Sugar', 'Cheeni', 'چینی', '', 4, WT],
+  ['C02', 'Jaggery', 'Gur', 'گڑ', '', 4, WT],
+  ['C03', 'Black Tea', 'Chai ki Patti', 'چائے کی پتی', '', 4, ['pack', 'gm', 'pao']],
+  ['C04', 'Green Tea', 'Sabz Qehwa', 'سبز قہوہ', 'kahwa', 4, ['pack', 'gm']],
+  ['C05', 'Milk Pack', 'Doodh Pack', 'دودھ پیک', '', 4, PK],
+  ['C06', 'Milk Powder', 'Khushk Doodh', 'خشک دودھ', '', 4, ['pack', 'gm']],
+  ['S01', 'Bath Soap', 'Nahane ka Sabun', 'نہانے کا صابن', 'saban', 5, PC],
+  ['S02', 'Laundry Soap', 'Kapray Dhone ka Sabun', 'کپڑے دھونے کا صابن', 'saban', 5, PC],
+  ['S03', 'Washing Powder', 'Kapray Dhone ka Powder', 'واشنگ پاؤڈر', 'surf serf detergent', 5, ['pack', 'kg', 'gm']],
+  ['S04', 'Dish Soap', 'Bartan Dhone ka Sabun', 'برتن دھونے کا صابن', 'saban', 5, PC],
+  ['S05', 'Shampoo', 'Shampoo', 'شیمپو', 'sachet', 5, PC],
+  ['S06', 'Toothpaste', 'Toothpaste', 'ٹوتھ پیسٹ', '', 5, PC],
+  ['S07', 'Tissue', 'Tissue', 'ٹشو', 'tishu', 5, PK],
+  ['S08', 'Floor Cleaner', 'Phenyl', 'فینائل', 'finail', 5, PC],
+  ['X01', 'Eggs', 'Anday', 'انڈے', 'anda', 6, ['darjan', 'pcs']],
+  ['X02', 'Biscuits', 'Biscuit', 'بسکٹ', 'biskut cookies', 6, PK],
+  ['X03', 'Rusk', 'Papay', 'پاپے', 'rusk', 6, PK],
+  ['X04', 'Vermicelli', 'Sawaiyan', 'سویاں', 'seviyan', 6, PK],
+  ['X05', 'Dates', 'Khajoor', 'کھجور', '', 6, WT],
+  ['X06', 'Matches', 'Machis', 'ماچس', 'matchbox', 6, PC],
+  ['X07', 'Tamarind', 'Imli', 'املی', '', 6, SP],
+  ['X08', 'Vinegar', 'Sirka', 'سرکہ', '', 6, PC]
+].map(([code, en, roman, ur, more, cat, units]) => ({ code, en, roman, ur, cat, units, words: clean([en, roman, more, ur].join(' ')).split(/[\s-]+/) }));
+const BY_CODE = Object.fromEntries(ITEMS.map(i => [i.code, i]));
+
+const NAV = ['home', 'items', 'cart'];
+const WHEN = ['As soon as possible', 'Today evening', 'Tomorrow morning', 'Tomorrow evening'];
+const UNITS = ['kg', 'gm', 'pao', 'ltr', 'pack', 'pcs', 'darjan'];
+const QUICK = { kg: [1, 2, 5, 10], gm: [100, 250, 500], pao: [1, 2, 3], ltr: [1, 2, 5], pack: [1, 2, 3, 5], pcs: [1, 2, 3, 6], darjan: [1, 2, 3], rs: [50, 100, 200, 500] };
+const STEP = { kg: 0.5, gm: 50, ltr: 0.5, rs: 10 };
+
+/* =====================================================
+   3) ALFAAZ: [English, Urdu]
+   ===================================================== */
+const TEXT = {
+  owner: ['Owner', 'مالک'],
+  offline: ['No internet. You can still make your order.', 'انٹرنیٹ بند ہے۔ آپ پھر بھی آرڈر بنا سکتے ہیں۔'],
+  offline_send: ['No internet. Your order is saved. Send it when internet is back.', 'انٹرنیٹ بند ہے۔ آرڈر محفوظ ہے، انٹرنیٹ آنے پر بھیج دیں۔'],
+  install: ['Install', 'انسٹال کریں'], install_title: ['Put this app on your phone', 'ایپ اپنے فون پر لگائیں'],
+  install_sub: ['Opens from your home screen, even without internet.', 'ہوم اسکرین سے کھلے گی، انٹرنیٹ کے بغیر بھی۔'],
+  install_ios: ['In Safari, tap Share, then "Add to Home Screen".', 'سفاری میں Share دبائیں، پھر "Add to Home Screen" چنیں۔'],
+  nav_home: ['Home', 'ہوم'], nav_items: ['Items', 'سامان'], nav_cart: ['My Order', 'میرا آرڈر'],
+  profile_title: ['Your details', 'آپ کی معلومات'],
+  profile_sub: ['Enter once. They are added to every order.', 'صرف ایک بار لکھیں، ہر آرڈر کے ساتھ خود چلی جائیں گی۔'],
+  name: ['Name', 'نام'], nickname: ['Nickname', 'عرفیت'], address: ['Address', 'پتہ'], optional: ['(optional)', '(ضروری نہیں)'],
+  order_for: ['Who is the order for?', 'آرڈر کس کے لیے ہے؟'], Home: ['Home', 'گھر'], Shop: ['Shop', 'دکان'], Hotel: ['Hotel', 'ہوٹل'],
+  save: ['Save', 'محفوظ کریں'], back: ['Back', 'واپس'], need_profile: ['Please enter your name and address', 'نام اور پتہ لکھنا ضروری ہے'],
+  hello: ['Assalam o Alaikum', 'السلام علیکم'], edit_profile: ['Edit profile', 'پروفائل بدلیں'],
+  new_order: ['Start new order', 'نیا آرڈر شروع کریں'], finish_order: ['Finish your order', 'آرڈر مکمل کریں'],
+  unfinished: [n => `You have an unfinished order (${n} ${n === 1 ? 'item' : 'items'})`, n => `آپ کا آرڈر ادھورا ہے (${n} چیزیں)`],
+  shop_by: ['Shop by category', 'اقسام'], favourites: ['Favourites', 'پسندیدہ'], recent: ['Recent orders', 'پچھلے آرڈر'], repeat: ['Repeat', 'دوبارہ'],
+  search: ['Search items', 'سامان تلاش کریں'], all: ['All', 'سب'], add: ['Add', 'ڈالیں'],
+  not_found: ['This item is not in the list. You can write it yourself below.', 'یہ چیز فہرست میں نہیں ملی۔ نیچے خود لکھ سکتے ہیں۔'],
+  no_favs: ['No favourites yet. Tap the star next to an item.', 'ابھی کوئی پسندیدہ چیز نہیں۔ کسی چیز کے ساتھ ستارہ دبائیں۔'],
+  write_own: ['Not in the list? Write it yourself', 'فہرست میں نہیں؟ خود لکھیں'], write_title: ['Write your item', 'چیز خود لکھیں'], item_name: ['Item name', 'چیز کا نام'],
+  n_items: [n => `${n} ${n === 1 ? 'item' : 'items'}`, n => `${n} چیزیں`], view_order: ['View order', 'آرڈر دیکھیں'],
+  your_order: ['Your order', 'آپ کا آرڈر'], empty: ['Your order is empty.', 'آرڈر ابھی خالی ہے۔'], add_items: ['Add items', 'سامان ڈالیں'], clear: ['Clear order', 'آرڈر خالی کریں'],
+  edit: ['Edit', 'بدلیں'], remove: ['Remove', 'ہٹائیں'], close: ['Close', 'بند کریں'], less: ['Less', 'کم'], more: ['More', 'زیادہ'],
+  order_type: ['Order type', 'آرڈر کی قسم'], Normal: ['Normal', 'عام'], Bulk: ['Bulk', 'زیادہ مقدار'], Urgent: ['Urgent', 'فوری'],
+  how_get: ['How will you get it?', 'سامان کیسے لیں گے؟'], Pickup: ['Pickup', 'خود لیں گے'], Delivery: ['Delivery', 'ڈیلیوری'],
+  pickup_only: ['Please collect your order from the store.', 'سامان دکان سے خود لینا ہوگا۔'],
+  when: ['When do you need it?', 'کب چاہیے؟'], 'As soon as possible': ['Soon as possible', 'جتنی جلدی ہو'], 'Today evening': ['Today evening', 'آج شام'], 'Tomorrow morning': ['Tomorrow morning', 'کل صبح'], 'Tomorrow evening': ['Tomorrow evening', 'کل شام'],
+  note: ['Note', 'نوٹ'], send: ['Send on WhatsApp', 'واٹس ایپ پر بھیجیں'], copy: ['Copy order', 'آرڈر کاپی کریں'],
+  by_qty: ['By quantity', 'مقدار سے'], by_rs: ['By rupees', 'روپے سے'], add_to_order: ['Add to order', 'آرڈر میں ڈالیں'], save_change: ['Save changes', 'تبدیلی محفوظ کریں'],
+  kg: ['kg', 'کلو'], gm: ['gm', 'گرام'], pao: ['pao', 'پاؤ'], ltr: ['ltr', 'لیٹر'], pack: ['pack', 'پیکٹ'], pcs: ['pcs', 'عدد'], darjan: ['dozen', 'درجن'], rs: ['Rs', 'روپے'],
+  need_name: ['Enter the item name.', 'چیز کا نام لکھیں۔'], need_qty: ['Enter an amount above 0.', '0 سے زیادہ لکھیں۔'],
+  added: [x => `${x} added`, x => `${x} آرڈر میں آ گیا`], changed: ['Changes saved', 'تبدیلی محفوظ ہو گئی'], removed: [x => `${x} removed`, x => `${x} ہٹ گیا`],
+  cleared: ['Order cleared', 'آرڈر خالی ہو گیا'], undo: ['Undo', 'واپس لائیں'],
+  copied: ['Copied. Now paste it in WhatsApp.', 'کاپی ہو گیا، اب واٹس ایپ میں پیسٹ کریں۔'], copy_fail: ['Could not copy. Please try again.', 'کاپی نہیں ہوا، دوبارہ کوشش کریں۔'],
+  q_clear: ['Clear the whole order?', 'پورا آرڈر خالی کریں؟'], q_clear_sub: ['All items will be removed.', 'سب چیزیں ہٹ جائیں گی۔'], q_clear_yes: ['Yes, clear it', 'ہاں، خالی کریں'], q_clear_no: ['No, keep it', 'نہیں، رہنے دیں'],
+  q_replace: ['Replace your current order?', 'موجودہ آرڈر بدل دیں؟'], q_replace_sub: ['Current items will be replaced with the old order.', 'ابھی کی چیزوں کی جگہ پرانا آرڈر آ جائے گا۔'], q_replace_yes: ['Yes, replace it', 'ہاں، بدل دیں'], q_replace_no: ['No, keep it', 'نہیں، رہنے دیں'],
+  q_sent: ['Did you send the order on WhatsApp?', 'کیا آرڈر واٹس ایپ پر بھیج دیا؟'], q_sent_sub: ['If not, your order stays saved here.', 'اگر نہیں تو آرڈر یہیں محفوظ رہے گا۔'], q_sent_yes: ['Yes, sent', 'ہاں، بھیج دیا'], q_sent_no: ['Not yet', 'ابھی نہیں']
+};
+
+/* =====================================================
+   4) CHOTAY MADADGAR
+   ===================================================== */
+// Mukhtalif spellings ko aik jaisa banata hai: cheeni = chini, daal = dal
+function clean(s) {
+  return s.toLowerCase().replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/([a-z])\1+/g, '$1').trim();
+}
+function load(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } }
+function store(key, data) { try { localStorage.setItem(key, JSON.stringify(data)); } catch { /* storage band ya full */ } }
+const oneLine = s => (s || '').replace(/\s+/g, ' ').trim();
+const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
+const newDraft = () => ({ ref: '', lines: [], type: 'Normal', method: 'Pickup', when: WHEN[0], note: '' });
+
+/* =====================================================
+   5) APP
+   ===================================================== */
+let installEvent = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+function storeApp() {
+  return {
+    lang: load('lang', 'en'), screen: 'home', profile: null, form: {}, draft: newDraft(),
+    favs: load('favs', []), history: load('history', []),
+    search: '', cat: 'all', sheet: null, ask: null, toast: null, timer: null, bump: false,
+    online: navigator.onLine, installer: false, iosHint: false,
+
+    init() {
+      // Purane version ka save kiya hua data bhi chal jaye
+      const p = load('profile', null);
+      if (p) {
+        const type = { Ghar: 'Home', Dukaan: 'Shop' }[p.type] || p.type;
+        this.profile = { id: p.id || newId(), name: p.name || p.naam, nickname: p.nickname || '', address: p.address || p.pata, type };
+        store('profile', this.profile);
+      }
+      const d = load('draft', {});
+      this.draft = { ...newDraft(), ref: d.ref || '', lines: d.lines || [], type: d.type || 'Normal', note: d.note || '', when: WHEN.includes(d.when) ? d.when : WHEN[0], method: (STORE.delivery && d.method) || 'Pickup' };
+      this.form = { name: '', nickname: '', address: '', type: 'Home', ...this.profile };
+      ['draft', 'favs', 'history'].forEach(k => this.$watch(k, v => store(k, v)));
+      this.setLang(this.lang);
+      window.addEventListener('hashchange', () => this.showScreen());
+      this.showScreen();
+      this.setupApp();
+    },
+
+    /* --- Offline aur install --- */
+    setupApp() {
+      window.addEventListener('online', () => this.online = true);
+      window.addEventListener('offline', () => this.online = false);
+      window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; this.installer = true; });
+      window.addEventListener('appinstalled', () => this.installer = false);
+      this.iosHint = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
+      if (installEvent) this.installer = true;
+      navigator.storage?.persist?.();   // browser se kehta hai ke data khud na mitaye
+    },
+    async install() {
+      if (!installEvent) return;
+      installEvent.prompt();
+      await installEvent.userChoice;
+      installEvent = null; this.installer = false;
+    },
+
+    /* --- Zaban --- */
+    setLang(l) {
+      this.lang = l; this.toast = null; store('lang', l);
+      document.documentElement.lang = l;
+      document.documentElement.dir = l === 'ur' ? 'rtl' : 'ltr';
+    },
+    t(key, x) { const v = TEXT[key][this.lang === 'ur' ? 1 : 0]; return typeof v === 'function' ? v(x) : v; },
+    tint(i) { return `color:${CATS[i].c};background:${CATS[i].bg}`; },
+
+    /* --- Screens (phone ka back button bhi chalta hai) --- */
+    showScreen() {
+      const s = location.hash.slice(1);
+      this.sheet = null; this.ask = null;
+      this.screen = !this.profile ? 'profile' : ['items', 'cart', 'profile'].includes(s) ? s : 'home';
+      window.scrollTo(0, 0);
+    },
+    go(s) { if (location.hash === '#' + s) this.showScreen(); else location.hash = s; },
+    openCat(c) { this.cat = c; this.search = ''; this.go('items'); },
+
+    /* --- Profile --- */
+    editProfile() { this.form = { ...this.profile }; this.go('profile'); },
+    saveProfile() {
+      const f = this.form, p = { id: f.id || newId(), name: oneLine(f.name), nickname: oneLine(f.nickname), address: oneLine(f.address), type: f.type };
+      if (!p.name || !p.address) return this.say(this.t('need_profile'));
+      this.profile = p; store('profile', p); this.go('home');
+    },
+
+    /* --- Items --- */
+    get shown() {
+      const q = clean(this.search).split(/\s+/).filter(Boolean);
+      if (q.length) {
+        const hit = (i, w) => i.words.some(k => k.startsWith(w));   // "mirchi" se "mirch" bhi milta hai
+        return ITEMS.filter(i => q.every(w => hit(i, w) || (w.length > 3 && hit(i, w.replace(/[aeiouy]+$/, '')))));
+      }
+      if (this.cat === 'fav') return ITEMS.filter(i => this.favs.includes(i.code));
+      if (this.cat !== 'all') return ITEMS.filter(i => i.cat === this.cat);
+      // Sab: pehle pasandeeda, phir pichlay order wale, phir baqi
+      const last = (this.history[0]?.lines || []).map(l => l.code);
+      const rank = i => this.favs.includes(i.code) ? 0 : last.includes(i.code) ? 1 : 2;
+      return [...ITEMS].sort((a, b) => rank(a) - rank(b));
+    },
+    toggleFav(c) { this.favs = this.favs.includes(c) ? this.favs.filter(x => x !== c) : [...this.favs, c]; },
+    lineOf(c) { return this.draft.lines.find(l => l.code === c); },
+    lineName(l) { return BY_CODE[l.code]?.[this.lang] || l.name || l.naam; },
+    amount(l) { return l.mode === 'rs' ? (this.lang === 'ur' ? l.qty + ' روپے' : 'Rs ' + l.qty) : l.qty + ' ' + this.t(l.unit); },
+
+    /* --- Miqdar sheet --- */
+    openItem(it) {
+      const l = this.lineOf(it.code);
+      if (l) return this.editLine(l);
+      this.sheet = { key: '', code: it.code, name: '', units: it.units, unit: it.units[0], mode: 'qty', qty: QUICK[it.units[0]][0], error: '' };
+    },
+    customItem() { this.sheet = { key: '', code: 'X', name: this.search.trim(), units: UNITS, unit: 'pcs', mode: 'qty', qty: 1, error: '' }; },
+    editLine(l) { this.sheet = { ...l, name: l.name || l.naam || '', units: BY_CODE[l.code]?.units || UNITS, error: '' }; },
+    setMode(m) {
+      if (this.sheet.mode === m) return;
+      this.sheet.mode = m; this.sheet.qty = m === 'rs' ? 100 : QUICK[this.sheet.unit][0];
+    },
+    step(dir) {
+      const s = this.sheet, by = STEP[s.mode === 'rs' ? 'rs' : s.unit] || 1, q = Math.round(((+s.qty || 0) + dir * by) * 100) / 100;
+      if (q > 0) s.qty = q;
+    },
+    saveSheet() {
+      const s = this.sheet, qty = Math.round(+s.qty * 1000) / 1000, name = oneLine(s.name);
+      if (s.code === 'X' && !name) { s.error = this.t('need_name'); return; }
+      if (!(qty > 0)) { s.error = this.t('need_qty'); return; }
+      const line = { key: s.key || (s.code === 'X' ? 'X' + Date.now() : s.code), code: s.code, name, mode: s.mode, unit: s.unit, qty };
+      const i = this.draft.lines.findIndex(l => l.key === line.key);
+      if (i >= 0) this.draft.lines[i] = line; else this.draft.lines.push(line);
+      this.sheet = null; this.search = '';
+      this.say(i >= 0 ? this.t('changed') : this.t('added', this.lineName(line)));
+      this.bump = true; setTimeout(() => this.bump = false, 400);
+    },
+
+    /* --- Order --- */
+    removeLine(l) {
+      const old = [...this.draft.lines];
+      this.draft.lines = old.filter(x => x.key !== l.key);
+      this.say(this.t('removed', this.lineName(l)), () => this.draft.lines = old);
+    },
+    clearOrder() {
+      this.ask = { id: 'q_clear', run: () => { const old = this.draft; this.draft = newDraft(); this.say(this.t('cleared'), () => this.draft = old); } };
+    },
+    repeat(o) {
+      const run = () => { this.draft = { ...newDraft(), lines: o.lines.map(l => ({ ...l })) }; this.go('cart'); };
+      if (this.draft.lines.length) this.ask = { id: 'q_replace', run }; else run();
+    },
+    now() {
+      const d = new Date(), z = n => String(n).padStart(2, '0');
+      return `${z(d.getDate())}-${z(d.getMonth() + 1)}-${d.getFullYear()} ${d.getHours() % 12 || 12}:${z(d.getMinutes())} ${d.getHours() < 12 ? 'AM' : 'PM'}`;
+    },
+    // Message hamesha English format mein, taake dukaan ka computer isay parh sake
+    message() {
+      const p = this.profile, d = this.draft;
+      if (!d.ref) { const n = load('refNo', 0) + 1; store('refNo', n); d.ref = p.id + '-' + String(n).padStart(3, '0'); }
+      const item = l => { const i = BY_CODE[l.code]; return i ? (i.roman === i.en ? i.en : `${i.en} (${i.roman})`) : l.name || l.naam; };
+      const amt = l => l.mode === 'rs' ? 'Rs ' + l.qty : `${l.qty} ${l.unit}`;
+      return ['#ORDER v1', 'ID: ' + p.id, 'Name: ' + p.name + (p.nickname ? ` (${p.nickname})` : ''), 'Address: ' + p.address, 'Customer: ' + p.type,
+        'Ref: ' + d.ref, `Type: ${d.type} | ${d.method}`, 'Date: ' + this.now(), 'Needed: ' + d.when, '---',
+        ...d.lines.map((l, i) => `${i + 1}. [${l.code}] ${item(l)} | ${amt(l)}`),
+        '---', ...(oneLine(d.note) ? ['Note: ' + oneLine(d.note)] : []), '#END'].join('\n');
+    },
+    sendWhatsApp() {
+      if (!navigator.onLine) { this.online = false; return this.say(this.t('offline_send')); }
+      window.open('https://wa.me/' + STORE.whatsapp + '?text=' + encodeURIComponent(this.message()), '_blank');
+      this.askSent();
+    },
+    async copyOrder() {
+      const text = this.message(); let ok = true;
+      try { await navigator.clipboard.writeText(text); }
+      catch {
+        const a = document.createElement('textarea'); a.value = text; document.body.append(a); a.select();
+        ok = document.execCommand('copy'); a.remove();
+      }
+      this.say(this.t(ok ? 'copied' : 'copy_fail'));
+      if (ok) this.askSent();
+    },
+    askSent() {
+      this.ask = { id: 'q_sent', run: () => {
+        this.history = [{ ref: this.draft.ref, date: this.now(), lines: this.draft.lines }, ...this.history].slice(0, 10);
+        this.draft = newDraft(); this.go('home');
+      } };
+    },
+    say(text, undo = null) {
+      clearTimeout(this.timer);
+      this.toast = { text, undo };
+      this.timer = setTimeout(() => this.toast = null, undo ? 6000 : 2500);
+    }
+  };
+}
+</script>
+</body>
+</html>
