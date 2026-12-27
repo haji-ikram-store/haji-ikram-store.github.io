@@ -14,10 +14,12 @@
   <script defer src="alpine.js"></script>
 </head>
 
-<body class="bg-page text-ink min-h-screen" x-data="storeApp()" x-cloak @keydown.escape.window="sheet = null; ask = null">
+<body class="bg-page text-ink min-h-screen" x-data="storeApp()" x-cloak @keydown.escape.window="sheet = namer = using = ask = null">
 
   <!-- Icons -->
   <svg width="0" height="0" class="absolute" aria-hidden="true">
+    <symbol id="i-lists" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" /></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 7v6" /> <path d="M15 10H9" /> <path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" /></symbol>
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
     <symbol id="i-items" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" /></symbol>
     <symbol id="i-cart" viewBox="0 0 24 24"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18" /> <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25" /> <circle cx="18" cy="20" r="2" /> <circle cx="8" cy="20" r="2" /></symbol>
@@ -49,14 +51,14 @@
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3">
       <span class="w-11 h-11 shrink-0 rounded-xl bg-haldi text-brand text-2xl flex items-center justify-center"><svg class="ico"><use href="#i-store"/></svg></span>
       <div class="flex-1 min-w-0">
-        <h1 class="font-bold leading-snug" :class="lang === 'ur' && '!leading-loose'" x-text="STORE.name[lang]"></h1>
+        <h1 class="nas font-bold leading-snug" :class="lang === 'ur' && 'max-sm:text-[13px] whitespace-nowrap'" x-text="STORE.name[lang]"></h1>
         <p class="text-sm text-white/80" x-text="t('owner') + ': ' + STORE.owner[lang]"></p>
       </div>
       <!-- Bari screen ka menu -->
       <nav x-show="profile" class="hidden md:flex gap-1 me-2">
         <template x-for="n in NAV" :key="n">
-          <button @click="go(n)" class="px-4 py-2 rounded-lg font-semibold flex items-center gap-2 transition active:scale-95"
-                  :class="screen === n ? 'bg-white text-brand' : 'hover:bg-white/15'" :aria-current="screen === n ? 'page' : false">
+          <button @click="nav(n)" class="px-4 py-2 rounded-lg font-semibold flex items-center gap-2 transition active:scale-95"
+                  :class="tab === n ? 'bg-white text-brand' : 'hover:bg-white/15'" :aria-current="tab === n ? 'page' : false">
             <svg class="ico"><use :href="'#i-' + n"/></svg><span x-text="t('nav_' + n)"></span>
             <span x-show="n === 'cart' && draft.lines.length" class="en bg-haldi text-brand text-xs font-bold rounded-full min-w-5 h-5 px-1 flex items-center justify-center" x-text="draft.lines.length"></span>
           </button>
@@ -70,7 +72,7 @@
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 pt-5 pb-48 md:pb-32">
+  <main x-ref="main" class="max-w-5xl mx-auto px-4 pt-5 pb-48 md:pb-32">
 
     <!-- ============ INTERNET BAND + INSTALL ============ -->
     <p x-show="!online" role="status" class="mb-4 bg-haldi/25 border border-haldi rounded-xl px-4 py-2.5 font-semibold" x-text="t('offline')"></p>
@@ -84,7 +86,7 @@
     <template x-if="screen === 'profile'">
       <form @submit.prevent="saveProfile()" class="screen max-w-lg mx-auto space-y-4">
         <div>
-          <h2 class="text-2xl font-bold" x-text="t('profile_title')"></h2>
+          <h2 class="nas text-2xl font-bold" x-text="t('profile_title')"></h2>
           <p class="text-soft" x-text="t('profile_sub')"></p>
         </div>
         <label class="block font-semibold"><span x-text="t('name')"></span>
@@ -97,7 +99,7 @@
           <p class="font-semibold mb-2" x-text="t('order_for')"></p>
           <div class="flex gap-2">
             <template x-for="v in ['Home', 'Shop', 'Hotel']" :key="v">
-              <button type="button" @click="form.type = v" class="chip flex-1" :class="form.type === v && 'on'" :aria-pressed="form.type === v"><svg class="ico"><use href="#i-check"/></svg><span x-text="t(v)"></span></button>
+              <button type="button" @click="form.type = v" class="chip !px-2 flex-1" :class="form.type === v && 'on'" :aria-pressed="form.type === v"><svg class="ico"><use href="#i-check"/></svg><span x-text="t(v)"></span></button>
             </template>
           </div>
         </div>
@@ -112,19 +114,19 @@
         <div class="bg-brand text-white rounded-3xl p-5 md:p-8 md:flex md:items-end md:justify-between md:gap-8">
           <div class="min-w-0">
             <p class="text-white/80" x-text="t('hello')"></p>
-            <h2 class="text-3xl font-bold break-words" :class="lang === 'ur' && '!leading-loose'" x-text="profile.nickname || profile.name"></h2>
+            <h2 class="text-3xl font-bold break-words" x-text="profile.nickname || profile.name"></h2>
             <p class="text-white/80 break-words" x-text="profile.address"></p>
             <button @click="editProfile()" class="mt-1 py-2 inline-flex items-center gap-2 font-semibold underline underline-offset-4 decoration-white/40 hover:decoration-white active:opacity-60 transition"><svg class="ico"><use href="#i-user"/></svg><span x-text="t('edit_profile')"></span></button>
           </div>
           <div class="mt-4 md:mt-0 md:w-80 shrink-0 space-y-3">
             <p x-show="draft.lines.length" class="font-semibold" x-text="t('unfinished', draft.lines.length)"></p>
-            <button @click="go(draft.lines.length ? 'cart' : 'items')" class="btn btn-haldi w-full text-lg">
+            <button @click="nav(draft.lines.length ? 'cart' : 'items')" class="btn btn-haldi w-full text-lg">
               <span x-text="t(draft.lines.length ? 'finish_order' : 'new_order')"></span><svg class="ico flip"><use href="#i-arrow"/></svg></button>
           </div>
         </div>
 
         <div>
-          <h3 class="text-xl font-bold mb-3" x-text="t('shop_by')"></h3>
+          <h3 class="nas text-xl font-bold mb-3" x-text="t('shop_by')"></h3>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <template x-for="(c, i) in CATS" :key="i">
               <button @click="openCat(i)" class="tile bg-white border border-line rounded-2xl p-4 text-start flex flex-col gap-2">
@@ -139,14 +141,30 @@
           </div>
         </div>
 
+        <div>
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <h3 class="nas text-xl font-bold" x-text="t('nav_lists')"></h3>
+            <button @click="nav('lists')" class="btn btn-line btn-sm"><span x-text="t(lists.length ? 'see_all' : 'new_list')"></span><svg class="ico flip"><use href="#i-arrow"/></svg></button>
+          </div>
+          <p x-show="!lists.length" class="text-soft" x-text="t('lists_sub')"></p>
+          <div class="grid md:grid-cols-2 gap-3">
+            <template x-for="l in lists.slice(0, 4)" :key="l.id">
+              <div class="bg-white border border-line rounded-2xl p-3 ps-4 flex items-center gap-3">
+                <div class="flex-1 min-w-0"><p class="font-bold truncate" x-text="l.name"></p><p class="text-sm text-soft" x-text="t('n_items', l.lines.length)"></p></div>
+                <button x-show="l.lines.length" @click="useList(l)" class="btn btn-main btn-sm shrink-0" x-text="t('use_list')"></button>
+              </div>
+            </template>
+          </div>
+        </div>
+
         <div x-show="history.length">
-          <h3 class="text-xl font-bold mb-3" x-text="t('recent')"></h3>
+          <h3 class="nas text-xl font-bold mb-3" x-text="t('recent')"></h3>
           <div class="grid md:grid-cols-2 gap-3">
             <template x-for="o in history" :key="o.ref">
               <div class="bg-white border border-line rounded-2xl p-4 flex items-center gap-3">
                 <div class="flex-1 min-w-0">
                   <p class="en font-semibold" dir="ltr" :class="lang === 'ur' && 'text-right'" x-text="o.date || o.waqt"></p>
-                  <p class="text-sm text-soft truncate" x-text="o.lines.map(l => lineName(l)).join(lang === 'ur' ? '، ' : ', ')"></p>
+                  <p class="text-sm text-soft truncate" x-text="names(o.lines)"></p>
                 </div>
                 <button @click="repeat(o)" class="btn btn-line btn-sm shrink-0"><svg class="ico"><use href="#i-repeat"/></svg><span x-text="t('repeat')"></span></button>
               </div>
@@ -159,6 +177,9 @@
     <!-- ============ ITEMS ============ -->
     <template x-if="screen === 'items'">
       <section class="screen">
+        <div x-show="editId" class="mb-3 bg-haldi/25 border border-haldi rounded-xl px-4 py-2.5 flex items-center gap-3">
+          <svg class="ico"><use href="#i-lists"/></svg><p class="flex-1 min-w-0 font-semibold break-words" x-text="t('adding_to', box.name)"></p>
+        </div>
         <div class="relative">
           <svg class="ico absolute start-4 top-1/2 -translate-y-1/2 text-soft pointer-events-none"><use href="#i-search"/></svg>
           <input type="search" x-model="search" :placeholder="t('search')" :aria-label="t('search')" class="field !mt-0 !ps-12">
@@ -176,7 +197,7 @@
             <li class="bg-white border rounded-2xl p-2.5 flex items-center gap-3 transition-colors" :class="lineOf(it.code) ? 'border-leaf' : 'border-line'">
               <span class="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-xl" :style="tint(it.cat)"><svg class="ico"><use :href="'#i-c' + it.cat"/></svg></span>
               <span class="flex-1 min-w-0">
-                <span class="block font-semibold leading-snug" :class="lang === 'ur' && '!leading-loose'" x-text="it[lang]"></span>
+                <span class="block font-semibold leading-snug" x-text="it[lang]"></span>
                 <span x-show="lang === 'en' && it.roman !== it.en" class="block text-sm text-soft" x-text="it.roman"></span>
               </span>
               <button @click="toggleFav(it.code)" class="icon-btn -mx-1.5 shrink-0" :class="favs.includes(it.code) ? 'text-[#d99a10]' : 'text-[#9aa89f]'" :aria-label="t('favourites') + ': ' + it[lang]" :aria-pressed="favs.includes(it.code)">
@@ -191,83 +212,117 @@
       </section>
     </template>
 
-    <!-- ============ ORDER ============ -->
-    <template x-if="screen === 'cart'">
+    <!-- ============ MY LISTS ============ -->
+    <template x-if="screen === 'lists'">
       <section class="screen">
-        <h2 class="text-2xl font-bold mb-4" x-text="t('your_order')"></h2>
-        <div x-show="!draft.lines.length" class="bg-white border border-line rounded-2xl p-8 text-center space-y-4">
-          <p class="text-soft" x-text="t('empty')"></p>
-          <button @click="go('items')" class="btn btn-main"><svg class="ico"><use href="#i-plus"/></svg><span x-text="t('add_items')"></span></button>
+        <h2 class="nas text-2xl font-bold" x-text="t('nav_lists')"></h2>
+        <p class="text-soft mb-4" x-text="t('lists_sub')"></p>
+        <button @click="newList()" class="btn btn-main w-full sm:w-auto mb-5"><svg class="ico"><use href="#i-plus"/></svg><span x-text="t('new_list')"></span></button>
+        <ul class="grid md:grid-cols-2 gap-3">
+          <template x-for="l in lists" :key="l.id">
+            <li class="bg-white border border-line rounded-2xl p-4 flex flex-col gap-3">
+              <div class="flex-1">
+                <p class="text-lg font-bold break-words" x-text="l.name"></p>
+                <p class="text-sm text-soft line-clamp-2" x-text="t('n_items', l.lines.length) + (l.lines.length ? ': ' + names(l.lines) : '')"></p>
+              </div>
+              <div class="flex gap-2">
+                <button x-show="l.lines.length" @click="useList(l)" class="btn btn-main btn-sm !px-2 flex-1"><svg class="ico"><use href="#i-cart"/></svg><span x-text="t('use_list')" class="whitespace-nowrap"></span></button>
+                <button @click="openList(l)" class="btn btn-line btn-sm flex-1"><svg class="ico"><use href="#i-pencil"/></svg><span x-text="t('edit_list')"></span></button>
+              </div>
+            </li>
+          </template>
+        </ul>
+      </section>
+    </template>
+
+    <!-- ============ ORDER (aur khuli hui list) ============ -->
+    <template x-if="screen === 'cart' || screen === 'list'">
+      <section class="screen">
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <h2 class="text-2xl font-bold break-words min-w-0" :class="!editId && 'nas'" x-text="editId ? box.name : t('your_order')"></h2>
+          <button x-show="editId" @click="renameList()" class="btn btn-line btn-sm shrink-0"><svg class="ico"><use href="#i-pencil"/></svg><span x-text="t('rename')"></span></button>
         </div>
 
-        <div x-show="draft.lines.length" class="grid lg:grid-cols-2 gap-6 items-start">
-          <div>
-            <ul class="bg-white border border-line rounded-2xl divide-y divide-line overflow-hidden">
-              <template x-for="l in draft.lines" :key="l.key">
+        <div x-show="!box.lines.length" class="panel text-center space-y-4 !py-8">
+          <p class="text-soft" x-text="t(editId ? 'list_empty' : 'empty')"></p>
+          <div class="flex flex-wrap justify-center gap-3">
+            <button @click="go('items')" class="btn btn-main"><svg class="ico"><use href="#i-plus"/></svg><span x-text="t('add_items')"></span></button>
+            <button x-show="!editId && lists.length" @click="nav('lists')" class="btn btn-line"><svg class="ico"><use href="#i-lists"/></svg><span x-text="t('nav_lists')"></span></button>
+          </div>
+        </div>
+
+        <div x-show="box.lines.length" class="grid gap-4 items-start" :class="!editId && 'lg:grid-cols-2'">
+          <div class="panel !p-0 overflow-hidden">
+            <p class="px-4 py-3 font-bold border-b border-line bg-mint" x-text="t('n_items', box.lines.length)"></p>
+            <ul class="divide-y divide-line">
+              <template x-for="(l, i) in box.lines" :key="l.key">
                 <li class="flex items-center gap-2 ps-4 pe-2 py-2">
-                  <span class="flex-1 min-w-0 font-semibold break-words" x-text="lineName(l)"></span>
+                  <span class="en w-6 shrink-0 text-sm text-soft" x-text="i + 1"></span>
+                  <span class="flex-1 min-w-0 font-semibold break-words leading-snug" x-text="lineName(l)"></span>
                   <button @click="editLine(l)" class="btn btn-line btn-sm shrink-0" :aria-label="t('edit') + ' ' + lineName(l)"><span x-text="amount(l)"></span><svg class="ico"><use href="#i-pencil"/></svg></button>
                   <button @click="removeLine(l)" class="icon-btn shrink-0 text-[#b3261e]" :aria-label="t('remove') + ' ' + lineName(l)"><svg class="ico"><use href="#i-trash"/></svg></button>
                 </li>
               </template>
             </ul>
-            <div class="flex justify-between gap-3 mt-3">
+            <div class="p-3 pb-4 border-t border-line grid grid-cols-2 gap-3">
               <button @click="go('items')" class="btn btn-line btn-sm"><svg class="ico"><use href="#i-plus"/></svg><span x-text="t('add_items')"></span></button>
-              <button @click="clearOrder()" class="btn btn-red btn-sm"><svg class="ico"><use href="#i-trash"/></svg><span x-text="t('clear')"></span></button>
+              <button x-show="!editId" @click="saveAsList()" class="btn btn-line btn-sm"><svg class="ico"><use href="#i-save"/></svg><span x-text="t('save_list')"></span></button>
+              <button x-show="editId" @click="useList(box)" class="btn btn-main btn-sm"><svg class="ico"><use href="#i-cart"/></svg><span x-text="t('use_list')"></span></button>
             </div>
           </div>
 
-          <div class="space-y-5">
-            <div>
-              <p class="font-semibold mb-2" x-text="t('order_type')"></p>
-              <div class="flex gap-2">
-                <template x-for="v in ['Normal', 'Bulk', 'Urgent']" :key="v">
-                  <button @click="draft.type = v" class="chip flex-1" :class="draft.type === v && 'on'" :aria-pressed="draft.type === v"><svg class="ico"><use href="#i-check"/></svg><span x-text="t(v)"></span></button>
-                </template>
+          <template x-if="!editId">
+            <div class="space-y-4">
+              <div class="panel space-y-5">
+                <div>
+                  <p class="font-bold mb-2" x-text="t('order_type')"></p>
+                  <div class="flex flex-wrap gap-2"><template x-for="v in ['Normal', 'Bulk', 'Urgent']" :key="v">
+                  <button @click="draft.type = v" class="chip !px-2 flex-1" :class="draft.type === v && 'on'" :aria-pressed="draft.type === v"><svg class="ico"><use href="#i-check"/></svg><span x-text="t(v)"></span></button>
+                </template></div>
+                </div>
+                <div x-show="STORE.delivery">
+                  <p class="font-bold mb-2" x-text="t('how_get')"></p>
+                  <div class="flex gap-2"><template x-for="v in ['Pickup', 'Delivery']" :key="v">
+                  <button @click="draft.method = v" class="chip !px-2 flex-1" :class="draft.method === v && 'on'" :aria-pressed="draft.method === v"><svg class="ico"><use href="#i-check"/></svg><span x-text="t(v)"></span></button>
+                </template></div>
+                </div>
+                <div>
+                  <p class="font-bold mb-2" x-text="t('when')"></p>
+                  <div class="grid grid-cols-2 gap-2"><template x-for="v in WHEN" :key="v">
+                  <button @click="draft.when = v" class="chip !px-2 flex-1" :class="draft.when === v && 'on'" :aria-pressed="draft.when === v"><svg class="ico"><use href="#i-check"/></svg><span x-text="t(v)"></span></button>
+                </template></div>
+                </div>
+                <label class="block font-bold"><span x-text="t('note')"></span> <span class="font-normal text-soft" x-text="t('optional')"></span>
+                  <textarea x-model="draft.note" rows="2" class="field"></textarea></label>
               </div>
-            </div>
-            <div x-show="STORE.delivery">
-              <p class="font-semibold mb-2" x-text="t('how_get')"></p>
-              <div class="flex gap-2">
-                <template x-for="v in ['Pickup', 'Delivery']" :key="v">
-                  <button @click="draft.method = v" class="chip flex-1" :class="draft.method === v && 'on'" :aria-pressed="draft.method === v"><svg class="ico"><use href="#i-check"/></svg><span x-text="t(v)"></span></button>
-                </template>
-              </div>
-            </div>
-            <div>
-              <p class="font-semibold mb-2" x-text="t('when')"></p>
-              <div class="grid grid-cols-2 gap-2">
-                <template x-for="v in WHEN" :key="v">
-                  <button @click="draft.when = v" class="chip" :class="draft.when === v && 'on'" :aria-pressed="draft.when === v"><svg class="ico"><use href="#i-check"/></svg><span x-text="t(v)"></span></button>
-                </template>
-              </div>
-            </div>
-            <p x-show="!STORE.delivery" class="flex items-center gap-3 text-soft"><svg class="ico text-leaf"><use href="#i-store"/></svg><span x-text="t('pickup_only')"></span></p>
-            <label class="block font-semibold"><span x-text="t('note')"></span> <span class="font-normal text-soft" x-text="t('optional')"></span>
-              <textarea x-model="draft.note" rows="2" class="field"></textarea></label>
-            <div class="space-y-3">
+              <p x-show="!STORE.delivery" class="flex items-center gap-3 px-1 text-soft"><svg class="ico text-leaf"><use href="#i-store"/></svg><span x-text="t('pickup_only')"></span></p>
               <button @click="sendWhatsApp()" class="btn btn-main w-full text-lg"><svg class="ico flip"><use href="#i-send"/></svg><span x-text="t('send')"></span></button>
-              <button @click="copyOrder()" class="btn btn-line w-full"><svg class="ico"><use href="#i-copy"/></svg><span x-text="t('copy')"></span></button>
+              <div class="grid grid-cols-2 gap-3">
+                <button @click="copyOrder()" class="btn btn-line btn-sm"><svg class="ico"><use href="#i-copy"/></svg><span x-text="t('copy')"></span></button>
+                <button @click="clearOrder()" class="btn btn-red btn-sm"><svg class="ico"><use href="#i-trash"/></svg><span x-text="t('clear')"></span></button>
+              </div>
             </div>
-          </div>
+          </template>
+          <button x-show="editId" @click="deleteList()" class="btn btn-red btn-sm justify-self-start"><svg class="ico"><use href="#i-trash"/></svg><span x-text="t('delete_list')"></span></button>
         </div>
+        <button x-show="editId && !box.lines.length" @click="deleteList()" class="btn btn-red btn-sm mt-4"><svg class="ico"><use href="#i-trash"/></svg><span x-text="t('delete_list')"></span></button>
       </section>
     </template>
   </main>
 
   <!-- ============ NEECHE: ORDER BAR + MENU ============ -->
   <div x-show="profile" class="fixed bottom-0 inset-x-0 z-20">
-    <div x-show="screen === 'items' && draft.lines.length" class="max-w-5xl mx-auto px-4 pb-4">
-      <button @click="go('cart')" class="btn btn-main w-full !justify-between shadow-lg" :class="bump && 'pop'">
-        <span x-text="t('n_items', draft.lines.length)"></span>
-        <span class="flex items-center gap-2"><span x-text="t('view_order')"></span><svg class="ico flip"><use href="#i-arrow"/></svg></span></button>
+    <div x-show="screen === 'items' && (editId || draft.lines.length)" class="max-w-5xl mx-auto px-4 pb-4">
+      <button @click="go(editId ? 'list' : 'cart')" class="btn btn-main w-full !justify-between shadow-lg" :class="bump && 'pop'">
+        <span x-text="t('n_items', box.lines.length)"></span>
+        <span class="flex items-center gap-2"><span x-text="t(editId ? 'view_list' : 'view_order')"></span><svg class="ico flip"><use href="#i-arrow"/></svg></span></button>
     </div>
-    <nav class="md:hidden bg-white border-t border-line grid grid-cols-3" style="padding-bottom: env(safe-area-inset-bottom)">
+    <nav class="md:hidden bg-white border-t border-line grid grid-cols-4" style="padding-bottom: env(safe-area-inset-bottom)">
       <template x-for="n in NAV" :key="n">
-        <button @click="go(n)" class="py-2 flex flex-col items-center transition active:scale-90" :class="screen === n ? 'text-brand' : 'text-soft'" :aria-current="screen === n ? 'page' : false">
-          <span class="relative px-5 py-1 rounded-full text-xl transition-colors" :class="screen === n && 'bg-mint'"><svg class="ico"><use :href="'#i-' + n"/></svg>
+        <button @click="nav(n)" class="py-2 flex flex-col items-center transition active:scale-90" :class="tab === n ? 'text-brand' : 'text-soft'" :aria-current="tab === n ? 'page' : false">
+          <span class="relative px-4 py-1 rounded-full text-xl transition-colors" :class="tab === n && 'bg-brand text-white'"><svg class="ico"><use :href="'#i-' + n"/></svg>
             <span x-show="n === 'cart' && draft.lines.length" :class="bump && 'pop'" class="en absolute -top-1 end-1 bg-haldi text-brand text-xs font-bold rounded-full min-w-5 h-5 px-1 flex items-center justify-center" x-text="draft.lines.length"></span></span>
-          <span class="text-xs font-semibold" :class="lang === 'ur' && '!leading-loose'" x-text="t('nav_' + n)"></span>
+          <span class="text-xs font-semibold" x-text="t('nav_' + n)"></span>
         </button>
       </template>
     </nav>
@@ -304,8 +359,43 @@
           </template>
         </div>
         <p x-show="sheet.error" x-text="sheet.error" role="alert" class="text-[#b3261e] font-semibold"></p>
-        <button class="btn btn-main w-full text-lg" x-text="t(sheet.key ? 'save_change' : 'add_to_order')"></button>
+        <button class="btn btn-main w-full text-lg" x-text="t(sheet.key ? 'save_change' : editId ? 'add_to_list' : 'add_to_order')"></button>
       </form>
+    </div>
+  </template>
+
+  <!-- ============ LIST KA NAAM ============ -->
+  <template x-if="namer">
+    <div class="parda fixed inset-0 z-30 bg-black/50 flex items-end sm:items-center justify-center" @click.self="namer = null">
+      <form @submit.prevent="saveName()" role="dialog" aria-modal="true" class="sheet w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+        <label class="block text-lg font-bold"><span x-text="t('list_name')"></span>
+          <input x-model="namer.name" maxlength="60" x-init="$nextTick(() => $el.focus())" :placeholder="t('list_eg')" class="field text-base"></label>
+        <p x-show="namer.error" x-text="namer.error" role="alert" class="text-[#b3261e] font-semibold"></p>
+        <button class="btn btn-main w-full text-lg" x-text="t('save')"></button>
+        <button type="button" @click="namer = null" class="btn btn-line w-full" x-text="t('back')"></button>
+      </form>
+    </div>
+  </template>
+
+  <!-- ============ LIST KO ORDER MEIN DALNA ============ -->
+  <template x-if="using">
+    <div class="parda fixed inset-0 z-30 bg-black/50 flex items-end sm:items-center justify-center" @click.self="using = null">
+      <div role="dialog" aria-modal="true" class="sheet w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
+        <div><h2 class="text-xl font-bold break-words" x-text="using.list.name"></h2><p class="text-soft" x-text="t('n_items', using.list.lines.length)"></p></div>
+        <div>
+          <p class="font-bold" x-text="t('times')"></p><p class="text-sm text-soft mb-2" x-text="t('times_sub')"></p>
+          <div class="flex gap-2">
+            <template x-for="n in [1, 2, 3, 4]" :key="n">
+              <button @click="using.times = n" class="chip !px-2 flex-1" dir="ltr" :class="+using.times === n && 'on'" :aria-pressed="+using.times === n" x-text="n + 'x'"></button>
+            </template>
+          </div>
+          <label class="flex items-center gap-3 mt-3 font-semibold"><span class="flex-1" x-text="t('times_other')"></span>
+            <input type="number" inputmode="decimal" min="0" step="any" x-model="using.times" class="en field !mt-0 !w-28 text-center"></label>
+        </div>
+        <button @click="applyList(false)" class="btn btn-main w-full text-lg" x-text="t('add_to_order')"></button>
+        <button x-show="draft.lines.length" @click="applyList(true)" class="btn btn-line w-full" x-text="t('replace_order')"></button>
+        <button @click="using = null" class="btn btn-line w-full" x-text="t('back')"></button>
+      </div>
     </div>
   </template>
 
@@ -321,7 +411,7 @@
   </template>
 
   <!-- ============ TOAST + UNDO ============ -->
-  <div x-show="toast && !sheet" x-transition role="status" class="fixed top-20 inset-x-0 z-50 flex justify-center px-4 pointer-events-none">
+  <div x-show="toast && !sheet && !namer && !using" x-transition role="status" class="fixed top-20 inset-x-0 z-50 flex justify-center px-4 pointer-events-none">
     <div class="bg-ink text-white rounded-xl px-4 py-2.5 flex items-center gap-4 pointer-events-auto shadow-lg">
       <span x-text="toast?.text"></span>
       <button x-show="!!toast?.undo" @click="toast.undo(); toast = null" class="text-haldi font-bold py-1 active:scale-90 transition" x-text="t('undo')"></button>
@@ -409,7 +499,7 @@ const ITEMS = [
 ].map(([code, en, roman, ur, more, cat, units]) => ({ code, en, roman, ur, cat, units, words: clean([en, roman, more, ur].join(' ')).split(/[\s-]+/) }));
 const BY_CODE = Object.fromEntries(ITEMS.map(i => [i.code, i]));
 
-const NAV = ['home', 'items', 'cart'];
+const NAV = ['home', 'items', 'lists', 'cart'];
 const WHEN = ['As soon as possible', 'Today evening', 'Tomorrow morning', 'Tomorrow evening'];
 const UNITS = ['kg', 'gm', 'pao', 'ltr', 'pack', 'pcs', 'darjan'];
 const QUICK = { kg: [1, 2, 5, 10], gm: [100, 250, 500], pao: [1, 2, 3], ltr: [1, 2, 5], pack: [1, 2, 3, 5], pcs: [1, 2, 3, 6], darjan: [1, 2, 3], rs: [50, 100, 200, 500] };
@@ -425,7 +515,17 @@ const TEXT = {
   install: ['Install', 'انسٹال کریں'], install_title: ['Put this app on your phone', 'ایپ اپنے فون پر لگائیں'],
   install_sub: ['Opens from your home screen, even without internet.', 'ہوم اسکرین سے کھلے گی، انٹرنیٹ کے بغیر بھی۔'],
   install_ios: ['In Safari, tap Share, then "Add to Home Screen".', 'سفاری میں Share دبائیں، پھر "Add to Home Screen" چنیں۔'],
-  nav_home: ['Home', 'ہوم'], nav_items: ['Items', 'سامان'], nav_cart: ['My Order', 'میرا آرڈر'],
+  nav_home: ['Home', 'ہوم'], nav_items: ['Items', 'سامان'], nav_cart: ['My Order', 'میرا آرڈر'], nav_lists: ['My Lists', 'میری لسٹیں'],
+  lists_sub: ['Save items with quantity under a name, like "Wedding 100 people". Use it again in one tap.', 'چیزیں مقدار کے ساتھ نام دے کر محفوظ کریں، جیسے "شادی 100 افراد"۔ پھر ایک بار دبا کر دوبارہ استعمال کریں۔'],
+  new_list: ['Make a new list', 'نئی لسٹ بنائیں'], see_all: ['See all', 'سب دیکھیں'], use_list: ['Use list', 'استعمال کریں'], edit_list: ['Open', 'کھولیں'], rename: ['Rename', 'نام بدلیں'],
+  view_list: ['View list', 'لسٹ دیکھیں'], add_to_list: ['Add to list', 'لسٹ میں ڈالیں'], adding_to: [x => `Adding to list: ${x}`, x => `لسٹ میں ڈال رہے ہیں: ${x}`],
+  save_list: ['Save as list', 'لسٹ بنا لیں'], delete_list: ['Delete list', 'لسٹ مٹائیں'], list_empty: ['This list is empty. Add items with quantity.', 'یہ لسٹ خالی ہے۔ مقدار کے ساتھ چیزیں ڈالیں۔'],
+  list_name: ['List name', 'لسٹ کا نام'], list_eg: ['Wedding 100 people', 'شادی 100 افراد'], need_list_name: ['Enter a name for the list.', 'لسٹ کا نام لکھیں۔'], same_name: ['A list with this name already exists.', 'اس نام کی لسٹ پہلے سے موجود ہے۔'],
+  list_saved: [x => `List saved: ${x}`, x => `لسٹ محفوظ ہو گئی: ${x}`], list_deleted: ['List deleted', 'لسٹ مٹ گئی'], list_used: ['List added to your order', 'لسٹ آرڈر میں آ گئی'],
+  times: ['How much do you need?', 'کتنا سامان چاہیے؟'], times_sub: ['2x doubles every quantity in the list.', '2x سے لسٹ کی ہر مقدار دگنی ہو جائے گی۔'], times_other: ['Or write it yourself', 'یا خود لکھیں'], replace_order: ['Replace current order', 'موجودہ آرڈر کی جگہ ڈالیں'],
+  q_del: ['Delete this list?', 'یہ لسٹ مٹا دیں؟'], q_del_sub: ['Your current order will not change.', 'موجودہ آرڈر پر کوئی اثر نہیں پڑے گا۔'], q_del_yes: ['Yes, delete', 'ہاں، مٹا دیں'], q_del_no: ['No, keep it', 'نہیں، رہنے دیں'],
+  q_long: ['Your order is long, so it has been copied', 'آرڈر لمبا ہے، اس لیے کاپی کر لیا گیا ہے'], q_long_sub: ['Open WhatsApp, press and hold in the message box, then tap Paste.', 'واٹس ایپ کھولیں، میسج والی جگہ کو دبا کر رکھیں، پھر Paste دبائیں۔'], q_long_yes: ['Open WhatsApp', 'واٹس ایپ کھولیں'], q_long_no: ['Back', 'واپس'],
+  m_order: ['Order', 'آرڈر نمبر'], m_date: ['Date', 'تاریخ'], m_needed: ['Needed', 'کب چاہیے'], m_items: ['Items', 'سامان'], m_total: ['Total items', 'کل چیزیں'], m_method: ['Collection', 'وصولی'],
   profile_title: ['Your details', 'آپ کی معلومات'],
   profile_sub: ['Enter once. They are added to every order.', 'صرف ایک بار لکھیں، ہر آرڈر کے ساتھ خود چلی جائیں گی۔'],
   name: ['Name', 'نام'], nickname: ['Nickname', 'عرفیت'], address: ['Address', 'پتہ'], optional: ['(optional)', '(ضروری نہیں)'],
@@ -483,6 +583,7 @@ function storeApp() {
     lang: load('lang', 'en'), screen: 'home', profile: null, form: {}, draft: newDraft(),
     favs: load('favs', []), history: load('history', []),
     search: '', cat: 'all', sheet: null, ask: null, toast: null, timer: null, bump: false,
+    lists: load('lists', []), editId: '', namer: null, using: null,
     online: navigator.onLine, installer: false, iosHint: false,
 
     init() {
@@ -496,7 +597,7 @@ function storeApp() {
       const d = load('draft', {});
       this.draft = { ...newDraft(), ref: d.ref || '', lines: d.lines || [], type: d.type || 'Normal', note: d.note || '', when: WHEN.includes(d.when) ? d.when : WHEN[0], method: (STORE.delivery && d.method) || 'Pickup' };
       this.form = { name: '', nickname: '', address: '', type: 'Home', ...this.profile };
-      ['draft', 'favs', 'history'].forEach(k => this.$watch(k, v => store(k, v)));
+      ['draft', 'favs', 'history', 'lists'].forEach(k => this.$watch(k, v => store(k, v)));
       this.setLang(this.lang);
       window.addEventListener('hashchange', () => this.showScreen());
       this.showScreen();
@@ -525,6 +626,7 @@ function storeApp() {
       this.lang = l; this.toast = null; store('lang', l);
       document.documentElement.lang = l;
       document.documentElement.dir = l === 'ur' ? 'rtl' : 'ltr';
+      const m = this.$refs.main; m.classList.remove('screen'); void m.offsetWidth; m.classList.add('screen');
     },
     t(key, x) { const v = TEXT[key][this.lang === 'ur' ? 1 : 0]; return typeof v === 'function' ? v(x) : v; },
     tint(i) { return `color:${CATS[i].c};background:${CATS[i].bg}`; },
@@ -532,12 +634,16 @@ function storeApp() {
     /* --- Screens (phone ka back button bhi chalta hai) --- */
     showScreen() {
       const s = location.hash.slice(1);
-      this.sheet = null; this.ask = null;
-      this.screen = !this.profile ? 'profile' : ['items', 'cart', 'profile'].includes(s) ? s : 'home';
+      this.sheet = this.ask = this.namer = this.using = null;
+      if (s === 'list' && !this.editId) return this.go('lists');
+      if (s !== 'list' && s !== 'items') this.editId = '';
+      this.screen = !this.profile ? 'profile' : ['items', 'cart', 'profile', 'lists', 'list'].includes(s) ? s : 'home';
       window.scrollTo(0, 0);
     },
     go(s) { if (location.hash === '#' + s) this.showScreen(); else location.hash = s; },
-    openCat(c) { this.cat = c; this.search = ''; this.go('items'); },
+    nav(s) { this.editId = ''; this.go(s); },
+    get tab() { return this.editId ? 'lists' : this.screen; },
+    openCat(c) { this.editId = ''; this.cat = c; this.search = ''; this.go('items'); },
 
     /* --- Profile --- */
     editProfile() { this.form = { ...this.profile }; this.go('profile'); },
@@ -545,6 +651,51 @@ function storeApp() {
       const f = this.form, p = { id: f.id || newId(), name: oneLine(f.name), nickname: oneLine(f.nickname), address: oneLine(f.address), type: f.type };
       if (!p.name || !p.address) return this.say(this.t('need_profile'));
       this.profile = p; store('profile', p); this.go('home');
+    },
+
+    /* --- My Lists: naam ke sath items aur miqdar --- */
+    // box = jis mein abhi items ja rahe hain: khuli hui list, warna order
+    get box() { return this.lists.find(l => l.id === this.editId) || this.draft; },
+    names(lines) { return lines.map(l => this.lineName(l)).join(this.lang === 'ur' ? '، ' : ', '); },
+    copyLines(lines) { return lines.map(l => ({ ...l })); },
+    openList(l) { this.editId = l.id; this.go('list'); },
+    newList() { this.namer = { id: '', name: '', lines: [], open: true, error: '' }; },
+    saveAsList() { this.namer = { id: '', name: '', lines: this.copyLines(this.draft.lines), open: false, error: '' }; },
+    renameList() { this.namer = { id: this.editId, name: this.box.name, error: '' }; },
+    saveName() {
+      const n = this.namer, name = oneLine(n.name);
+      if (!name) { n.error = this.t('need_list_name'); return; }
+      if (this.lists.some(l => l.id !== n.id && l.name.toLowerCase() === name.toLowerCase())) { n.error = this.t('same_name'); return; }
+      this.namer = null;
+      if (n.id) this.lists.find(l => l.id === n.id).name = name;
+      else {
+        const list = { id: newId(), name, lines: n.lines };
+        this.lists = [list, ...this.lists];
+        if (n.open) return this.openList(list);
+      }
+      this.say(this.t('list_saved', name));
+    },
+    deleteList() {
+      const id = this.editId;
+      this.ask = { id: 'q_del', run: () => {
+        const old = this.lists;
+        this.nav('lists'); this.lists = old.filter(l => l.id !== id);
+        this.say(this.t('list_deleted'), () => this.lists = old);
+      } };
+    },
+    useList(l) { this.using = { list: l, times: 1 }; },
+    applyList(replace) {
+      const x = +this.using.times;
+      if (!(x > 0)) return;
+      const lines = replace ? [] : this.copyLines(this.draft.lines);
+      this.copyLines(this.using.list.lines).forEach((l, i) => {
+        l.qty = Math.round(l.qty * x * 1000) / 1000;
+        const same = l.code !== 'X' && lines.find(o => o.code === l.code && o.mode === l.mode && (l.mode === 'rs' || o.unit === l.unit));
+        if (same) same.qty = Math.round((same.qty + l.qty) * 1000) / 1000;
+        else { if (lines.some(o => o.key === l.key)) l.key += '-' + Date.now() + i; lines.push(l); }
+      });
+      if (replace) this.draft = { ...newDraft(), lines }; else this.draft.lines = lines;
+      this.using = null; this.nav('cart'); this.say(this.t('list_used'));
     },
 
     /* --- Items --- */
@@ -562,7 +713,7 @@ function storeApp() {
       return [...ITEMS].sort((a, b) => rank(a) - rank(b));
     },
     toggleFav(c) { this.favs = this.favs.includes(c) ? this.favs.filter(x => x !== c) : [...this.favs, c]; },
-    lineOf(c) { return this.draft.lines.find(l => l.code === c); },
+    lineOf(c) { return this.box.lines.find(l => l.code === c); },
     lineName(l) { return BY_CODE[l.code]?.[this.lang] || l.name || l.naam; },
     amount(l) { return l.mode === 'rs' ? (this.lang === 'ur' ? l.qty + ' روپے' : 'Rs ' + l.qty) : l.qty + ' ' + this.t(l.unit); },
 
@@ -587,8 +738,8 @@ function storeApp() {
       if (s.code === 'X' && !name) { s.error = this.t('need_name'); return; }
       if (!(qty > 0)) { s.error = this.t('need_qty'); return; }
       const line = { key: s.key || (s.code === 'X' ? 'X' + Date.now() : s.code), code: s.code, name, mode: s.mode, unit: s.unit, qty };
-      const i = this.draft.lines.findIndex(l => l.key === line.key);
-      if (i >= 0) this.draft.lines[i] = line; else this.draft.lines.push(line);
+      const lines = this.box.lines, i = lines.findIndex(l => l.key === line.key);
+      if (i >= 0) lines[i] = line; else lines.push(line);
       this.sheet = null; this.search = '';
       this.say(i >= 0 ? this.t('changed') : this.t('added', this.lineName(line)));
       this.bump = true; setTimeout(() => this.bump = false, 400);
@@ -596,9 +747,9 @@ function storeApp() {
 
     /* --- Order --- */
     removeLine(l) {
-      const old = [...this.draft.lines];
-      this.draft.lines = old.filter(x => x.key !== l.key);
-      this.say(this.t('removed', this.lineName(l)), () => this.draft.lines = old);
+      const box = this.box, old = [...box.lines];
+      box.lines = old.filter(x => x.key !== l.key);
+      this.say(this.t('removed', this.lineName(l)), () => box.lines = old);
     },
     clearOrder() {
       this.ask = { id: 'q_clear', run: () => { const old = this.draft; this.draft = newDraft(); this.say(this.t('cleared'), () => this.draft = old); } };
@@ -611,29 +762,54 @@ function storeApp() {
       const d = new Date(), z = n => String(n).padStart(2, '0');
       return `${z(d.getDate())}-${z(d.getMonth() + 1)}-${d.getFullYear()} ${d.getHours() % 12 || 12}:${z(d.getMinutes())} ${d.getHours() < 12 ? 'AM' : 'PM'}`;
     },
-    // Message hamesha English format mein, taake dukaan ka computer isay parh sake
+    // Upar wala hissa insan ke liye, customer ki zaban mein.
+    // Aakhri line dukaan ke computer ke liye, hamesha aik jaisi.
     message() {
-      const p = this.profile, d = this.draft;
+      const p = this.profile, d = this.draft, ur = this.lang === 'ur', t = k => this.t(k);
       if (!d.ref) { const n = load('refNo', 0) + 1; store('refNo', n); d.ref = p.id + '-' + String(n).padStart(3, '0'); }
-      const item = l => { const i = BY_CODE[l.code]; return i ? (i.roman === i.en ? i.en : `${i.en} (${i.roman})`) : l.name || l.naam; };
-      const amt = l => l.mode === 'rs' ? 'Rs ' + l.qty : `${l.qty} ${l.unit}`;
-      return ['#ORDER v1', 'ID: ' + p.id, 'Name: ' + p.name + (p.nickname ? ` (${p.nickname})` : ''), 'Address: ' + p.address, 'Customer: ' + p.type,
-        'Ref: ' + d.ref, `Type: ${d.type} | ${d.method}`, 'Date: ' + this.now(), 'Needed: ' + d.when, '---',
-        ...d.lines.map((l, i) => `${i + 1}. [${l.code}] ${item(l)} | ${amt(l)}`),
-        '---', ...(oneLine(d.note) ? ['Note: ' + oneLine(d.note)] : []), '#END'].join('\n');
+      const item = l => { const i = BY_CODE[l.code]; return !i ? l.name || l.naam : ur ? i.ur : i.roman === i.en ? i.en : `${i.en} (${i.roman})`; };
+      const [date, time, half] = this.now().split(' '), h = new Date().getHours();
+      const when = ur ? `${date}، ${h < 12 ? 'صبح' : h < 16 ? 'دوپہر' : h < 20 ? 'شام' : 'رات'} ${time}` : `${date}, ${time} ${half}`;
+      const code = l => (l.code === 'X' ? 'X' + (d.lines.indexOf(l) + 1) : l.code) + '=' + (l.mode === 'rs' ? 'Rs' + l.qty : l.qty + l.unit);
+      const text = [
+        `*${STORE.name[this.lang]}*`,
+        `${t('m_order')}: ${d.ref}`,
+        `${t('m_date')}: ${when}`,
+        '',
+        `*${p.name}${p.nickname ? ` (${p.nickname})` : ''}*`,
+        `${t('address')}: ${p.address}`,
+        '',
+        `*${t('m_items')}*`,
+        ...d.lines.map((l, i) => `${i + 1}. ${item(l)}: *${this.amount(l)}*`),
+        '',
+        `${t('m_total')}: *${d.lines.length}*`,
+        `${t('order_type')}: *${t(d.type)}*`,
+        `${t('m_needed')}: *${t(d.when)}*`,
+        `${t('m_method')}: *${t(d.method)}*`,
+        ...(oneLine(d.note) ? [`${t('note')}: ${oneLine(d.note)}`] : [])
+      ].map(x => ur && x ? '\u200F' + x : x);   // Urdu lines daayen se shuru hon
+      const machine = ['#ORDER2', d.ref, p.type, d.type, d.method, 'W' + WHEN.indexOf(d.when), d.lines.map(code).join(',')].join('|');
+      return [...text, '', machine].join('\n');
     },
     sendWhatsApp() {
       if (!navigator.onLine) { this.online = false; return this.say(this.t('offline_send')); }
-      window.open('https://wa.me/' + STORE.whatsapp + '?text=' + encodeURIComponent(this.message()), '_blank');
-      this.askSent();
+      const chat = 'https://wa.me/' + STORE.whatsapp, text = this.message(), url = chat + '?text=' + encodeURIComponent(text);
+      if (url.length < 7000) { window.open(url, '_blank'); return this.askSent(); }
+      // Bohat lambi list link mein nahi aati, is liye copy kar ke paste karwate hain
+      this.copyText(text).then(ok => {
+        if (!ok) return this.say(this.t('copy_fail'));
+        this.ask = { id: 'q_long', run: () => { window.open(chat, '_blank'); this.askSent(); } };
+      });
     },
-    async copyOrder() {
-      const text = this.message(); let ok = true;
-      try { await navigator.clipboard.writeText(text); }
+    async copyText(text) {
+      try { await navigator.clipboard.writeText(text); return true; }
       catch {
         const a = document.createElement('textarea'); a.value = text; document.body.append(a); a.select();
-        ok = document.execCommand('copy'); a.remove();
+        const ok = document.execCommand('copy'); a.remove(); return ok;
       }
+    },
+    async copyOrder() {
+      const ok = await this.copyText(this.message());
       this.say(this.t(ok ? 'copied' : 'copy_fail'));
       if (ok) this.askSent();
     },

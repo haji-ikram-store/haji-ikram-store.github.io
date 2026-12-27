@@ -1,7 +1,7 @@
 // Ye file app ko internet ke baghair chalati hai
-const CACHE = 'dukaan-v1';
+const CACHE = 'dukaan-v2';
 const FILES = ['./', 'index.html', 'app.css', 'alpine.js', 'manifest.json',
-  'fonts/figtree.woff2', 'fonts/urdu-400.woff2', 'fonts/urdu-700.woff2',
+  'fonts/figtree.woff2', 'fonts/urdu-ui.woff2', 'fonts/urdu-700.woff2',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-512-maskable.png'];
 
 // Pehli dafa: sab files phone mein save
