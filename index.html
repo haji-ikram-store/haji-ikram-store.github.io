@@ -389,23 +389,14 @@
     </div>
   </template>
 
-  <!-- ============ LIST KO ORDER MEIN DALNA ============ -->
+  <!-- ============ LIST SE ORDER (sirf jab order mein pehle se kuch ho) ============ -->
   <template x-if="using">
     <div class="parda fixed inset-0 z-30 bg-black/50 flex items-end sm:items-center justify-center" @click.self="using = null">
       <div role="dialog" aria-modal="true" class="sheet w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 space-y-4">
-        <div><h2 class="text-xl font-bold break-words" x-text="using.list.name"></h2><p class="text-soft" x-text="t('n_items', using.list.lines.length)"></p></div>
-        <div>
-          <p class="font-bold" x-text="t('times')"></p><p class="text-sm text-soft mb-2" x-text="t('times_sub')"></p>
-          <div class="flex flex-wrap gap-2">
-            <template x-for="n in [1, 2, 3, 4]" :key="n">
-              <button @click="using.times = n" class="chip !px-2 flex-1" dir="ltr" :class="+using.times === n && 'on'" :aria-pressed="+using.times === n" x-text="n + 'x'"></button>
-            </template>
-          </div>
-          <label class="flex items-center gap-3 mt-3 font-semibold"><span class="flex-1" x-text="t('times_other')"></span>
-            <input type="number" inputmode="decimal" min="0" step="any" x-model="using.times" class="en field !mt-0 !w-28 text-center"></label>
-        </div>
-        <button @click="applyList(false)" class="btn btn-main w-full text-lg" x-text="t('add_to_order')"></button>
-        <button x-show="draft.lines.length" @click="applyList(true)" class="btn btn-line w-full" x-text="t('replace_order')"></button>
+        <div><h2 class="text-xl font-bold break-words" x-text="using.name"></h2><p class="text-soft" x-text="t('use_ask', draft.lines.length)"></p></div>
+        <button @click="applyList(using, false)" class="btn btn-main w-full text-lg" x-text="t('only_list')"></button>
+        <button @click="applyList(using, true)" class="btn btn-line w-full" x-text="t('keep_both')"></button>
+        <p class="text-sm text-soft" x-text="t('keep_both_sub')"></p>
         <button @click="using = null" class="btn btn-line w-full" x-text="t('back')"></button>
       </div>
     </div>
@@ -543,7 +534,7 @@ function setItems(list) {
   ITEMS = out; BY_CODE = Object.fromEntries(out.map(i => [i.code, i])); return true;
 }
 
-const VERSION = 7;
+const VERSION = 8;
 const NAV = ['home', 'items', 'lists', 'cart'];
 const WHEN = ['As soon as possible', 'Today evening', 'Tomorrow morning', 'Tomorrow evening'];
 const UNITS = ['kg', 'gm', 'pao', 'ltr', 'pack', 'pcs', 'darjan'];
@@ -566,13 +557,14 @@ const TEXT = {
   w_ios1: ['Tap the Share button in Safari (a square with an arrow)', 'سفاری میں Share کا بٹن دبائیں (تیر والا چوکور)'], w_ios2: ['Choose "Add to Home Screen"', '"Add to Home Screen" چنیں'], w_ios3: ['Tap Add', 'Add دبائیں'],
   w_iosin1: ['Open this link in Safari', 'یہ لنک سفاری میں کھولیں'], w_iosin2: ['There you can add it to your home screen', 'وہاں سے ہوم اسکرین پر لگا سکتے ہیں'],
   nav_home: ['Home', 'ہوم'], nav_items: ['Items', 'سامان'], nav_cart: ['My Order', 'میرا آرڈر'], nav_lists: ['My Lists', 'میری لسٹیں'],
-  lists_sub: ['Save items with quantity under a name, like "Wedding 100 people". Use it again in one tap.', 'چیزیں مقدار کے ساتھ نام دے کر محفوظ کریں، جیسے "شادی 100 افراد"۔ پھر ایک بار دبا کر دوبارہ استعمال کریں۔'],
-  new_list: ['Make a new list', 'نئی لسٹ بنائیں'], see_all: ['See all', 'سب دیکھیں'], use_list: ['Use list', 'استعمال کریں'], edit_list: ['Open', 'کھولیں'], rename: ['Rename', 'نام بدلیں'],
+  lists_sub: ['Save items with quantity under a name, like "Wedding 100 people". Next time, order it in one tap.', 'چیزیں مقدار کے ساتھ نام دے کر محفوظ کریں، جیسے "شادی 100 افراد"۔ اگلی بار ایک بٹن دبا کر وہی آرڈر منگوائیں۔'],
+  new_list: ['Make a new list', 'نئی لسٹ بنائیں'], see_all: ['See all', 'سب دیکھیں'], use_list: ['Order this', 'یہ منگوائیں'], edit_list: ['Open', 'کھولیں'], rename: ['Rename', 'نام بدلیں'],
   view_list: ['View list', 'لسٹ دیکھیں'], add_to_list: ['Add to list', 'لسٹ میں ڈالیں'], adding_to: [x => `Adding to list: ${x}`, x => `لسٹ میں ڈال رہے ہیں: ${x}`],
   save_list: ['Save as list', 'لسٹ بنا لیں'], delete_list: ['Delete list', 'لسٹ مٹائیں'], list_empty: ['This list is empty. Add items with quantity.', 'یہ لسٹ خالی ہے۔ مقدار کے ساتھ چیزیں ڈالیں۔'],
   list_name: ['List name', 'لسٹ کا نام'], list_eg: ['Wedding 100 people', 'شادی 100 افراد'], need_list_name: ['Enter a name for the list.', 'لسٹ کا نام لکھیں۔'], same_name: ['A list with this name already exists.', 'اس نام کی لسٹ پہلے سے موجود ہے۔'],
-  list_saved: [x => `List saved: ${x}`, x => `لسٹ محفوظ ہو گئی: ${x}`], list_deleted: ['List deleted', 'لسٹ مٹ گئی'], list_used: ['List added to your order', 'لسٹ آرڈر میں آ گئی'],
-  times: ['How much do you need?', 'کتنا سامان چاہیے؟'], times_sub: ['2x doubles every quantity in the list.', '2x سے لسٹ کی ہر مقدار دگنی ہو جائے گی۔'], times_other: ['Or write it yourself', 'یا خود لکھیں'], replace_order: ['Replace current order', 'موجودہ آرڈر کی جگہ ڈالیں'],
+  list_saved: [x => `List saved: ${x}`, x => `لسٹ محفوظ ہو گئی: ${x}`], list_deleted: ['List deleted', 'لسٹ مٹ گئی'], list_used: ['Your order is ready. Change anything you like, then send it.', 'آرڈر بن گیا۔ کچھ بدلنا ہو تو بدلیں، پھر بھیج دیں۔'],
+  use_ask: [n => `Your order already has ${n} ${n === 1 ? 'item' : 'items'}. What should we do?`, n => `آپ کے آرڈر میں پہلے سے ${n} چیزیں ہیں۔ کیا کریں؟`], only_list: ['Order only this list', 'صرف یہ لسٹ منگوائیں'], keep_both: ['Keep my items and add this list', 'میری چیزیں رکھیں، لسٹ بھی ڈالیں'],
+  keep_both_sub: ['An item that is in both is counted once, with the quantity from the list.', 'جو چیز دونوں میں ہو وہ ایک ہی بار آئے گی، لسٹ والی مقدار کے ساتھ۔'],
   q_del: ['Delete this list?', 'یہ لسٹ مٹا دیں؟'], q_del_sub: ['Your current order will not change.', 'موجودہ آرڈر پر کوئی اثر نہیں پڑے گا۔'], q_del_yes: ['Yes, delete', 'ہاں، مٹا دیں'], q_del_no: ['No, keep it', 'نہیں، رہنے دیں'],
   q_long: ['Your order is long, so it has been copied', 'آرڈر لمبا ہے، اس لیے کاپی کر لیا گیا ہے'], q_long_sub: ['Open WhatsApp, press and hold in the message box, then tap Paste.', 'واٹس ایپ کھولیں، میسج والی جگہ کو دبا کر رکھیں، پھر Paste دبائیں۔'], q_long_yes: ['Open WhatsApp', 'واٹس ایپ کھولیں'], q_long_no: ['Back', 'واپس'],
   m_order: ['Order', 'آرڈر نمبر'], m_date: ['Date', 'تاریخ'], m_needed: ['Needed', 'کب چاہیے'], m_items: ['Items', 'سامان'], m_total: ['Total items', 'کل چیزیں'], m_method: ['Collection', 'وصولی'],
@@ -789,19 +781,21 @@ function storeApp() {
         this.say(this.t('list_deleted'), () => this.lists = old);
       } };
     },
-    useList(l) { this.using = { list: l, times: 1 }; },
-    applyList(replace) {
-      const x = +this.using.times;
-      if (!(x > 0)) return;
-      const lines = replace ? [] : this.copyLines(this.draft.lines);
-      this.copyLines(this.using.list.lines).forEach((l, i) => {
-        l.qty = Math.round(l.qty * x * 1000) / 1000;
-        const same = l.code !== 'X' && lines.find(o => o.code === l.code && o.mode === l.mode && (l.mode === 'rs' || o.unit === l.unit));
-        if (same) same.qty = Math.round((same.qty + l.qty) * 1000) / 1000;
-        else { if (lines.some(o => o.key === l.key)) l.key += '-' + Date.now() + i; lines.push(l); }
-      });
-      if (replace) this.draft = { ...newDraft(), lines }; else this.draft.lines = lines;
-      this.using = null; this.nav('cart'); this.say(this.t('list_used'));
+    // List ki miqdar jaisi likhi hai waisi hi aati hai. Kabhi jama ya double nahi hoti.
+    useList(l) {
+      const id = x => [x.code, x.code === 'X' ? this.lineName(x) : '', x.mode, x.mode === 'rs' ? '' : x.unit, x.qty].join('|'), all = a => a.map(id).sort().join('\n');
+      // Order khali ho, ya order bilkul yehi list ho, to kuch poochna nahi
+      if (!this.draft.lines.length || all(this.draft.lines) === all(l.lines)) this.applyList(l, false); else this.using = l;
+    },
+    applyList(l, keep) {
+      const old = this.draft, name = x => x.code === 'X' ? 'X' + clean(this.lineName(x)) : x.code, had = new Set(l.lines.map(name));
+      const mine = keep ? this.copyLines(old.lines).filter(x => !had.has(name(x))) : [], keys = new Set(mine.map(x => x.key));
+      const lines = this.copyLines(l.lines).map((x, i) => keys.has(x.key) ? { ...x, key: x.key + '-' + Date.now() + i } : x);
+      this.using = null; this.nav('cart');
+      // Sirf cheezen badalti hain: note aur tareekh apni jagah. Bilkul naya order ho to number bhi naya
+      const next = [...mine, ...lines], same = !keep && old.lines.length === next.length && next.every(x => old.lines.some(o => o.code === x.code && o.qty === x.qty));
+      this.draft = { ...old, ref: keep || same ? old.ref : '', lines: next };
+      this.say(this.t('list_used'), old.lines.length ? () => this.draft = old : undefined);
     },
 
     // Lists ki copy: phone badle to wapas aa jayen
